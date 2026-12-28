@@ -43,16 +43,16 @@
 	2\,738 quiet epochs), we normalise hourly spot counts by the number of
 	active transmitters --- a selection-bias control. Storms reduce spots per
 	active transmitter on all three bands: \SI{-23.9}{\percent} (20\,m),
-	\SI{-22.5}{\percent} (40\,m), \SI{-30.1}{\percent} (15\,m) (block
-	permutation $p \le 2 \times 10^{-5}$, \SI{50000}{iterations}, block = 24
-	epochs = 72\,h); covariate-adjusted negative-binomial models on raw counts
+	\SI{-22.5}{\percent} (40\,m), \SI{-30.1}{\percent} (15\,m) (episode-level
+	permutation $p \le 2 \times 10^{-5}$, \SI{50000}{iterations}); covariate-adjusted negative-binomial models on raw counts
 	(month, UTC-hour and day-of-week fixed effects, episode-clustered errors)
 	confirm the effect on all 198 storm epochs (\SI{-33.6}{\percent},
 	\SI{-27.1}{\percent}, \SI{-39.8}{\percent}). The response scales with
 	storm intensity
 	($\sim$\SI{-18}{\percent} at $Kp$ 5--6 to $\sim$\SI{-43}{\percent} at
-	$Kp \ge 6$ on 20/40\,m; block-permutation trend test $p \le 0.02$ on all
-	three bands) and with latitude (\SI{-72.7}{\percent} auroral vs.\
+	$Kp \ge 6$ on 20/40\,m; episode-level Spearman trend significant for
+	20\,m and 15\,m, $p = 0.013$ and $0.025$, not significant for 40\,m,
+	$p = 0.168$) and with latitude (\SI{-72.7}{\percent} auroral vs.\
 	\SI{-12.8}{\percent} equatorial, $5.7\times$), and replicates in direction
 	on an independent held-out period (January--March 2026;
 	covariate-adjusted \SIrange{19}{23}{\percent}). Frequency and UT-window
@@ -351,21 +351,27 @@ $r = -0.0087$ (essentially zero), satisfying the condition that a precision
 variable must be uncorrelated with the predictor.
 
 Because each month--hour--day-of-week cell contains only 4 to 5
-matched epochs (mean occupancy 4.3 epochs per cell), the in-sample
-cell mean contains the observation itself, which shrinks residual
-variance by a factor $1 - 1/4.3 \approx 23\%$ relative to an
-out-of-sample baseline. The shrinkage applies equally to the
-observed and the permuted residual series in the block permutation
-test (both are computed from the same residualised data), so it
-does not inflate the type-I error of the test; it does, however,
-attenuate residual-scale contrasts by roughly 20\% relative to the
-raw (unmodelled) storm--quiet difference: the residual $\Delta$ of
-Section~3.3 is 0.97 (20\,m), 0.81 (40\,m), and 0.84 (15\,m) times
-the raw difference. The percentage drops reported in
-Table~\ref{tab:main} and Table~\ref{tab:scale} use the raw
-difference normalised by the quiet-time mean
-(Eq.~\eqref{eq:drop} below) and are therefore unaffected by this
-attenuation.
+matched epochs (mean occupancy 4.3 epochs per cell), an in-sample
+cell mean contains the observation itself. The headline permutation
+statistics of Section~3.3 are therefore computed on a
+\emph{cross-fitted} baseline: the hour $\times$ day-of-week shape of
+each month is estimated from the quiet epochs of the \emph{other}
+months (leave-one-month-out) and combined with the quiet level of
+the month itself, so that the residual of every epoch is free of
+that epoch. A synthetic-injection calibration measured the
+attenuation of an injected storm signal under in-sample
+residualisation at 0.70--0.80; on the real data this attenuation
+does not materialise ($\approx$1.0): the cross-fitted residual
+differences are 0.97--1.15 times the raw storm--quiet difference
+across the three bands, and the cross-fitted-adjusted percentage
+drops (\SI{-27.4}{\percent}, \SI{-24.2}{\percent},
+\SI{-29.2}{\percent}) are close to the raw drops
+(\SI{-23.9}{\percent}, \SI{-22.5}{\percent}, \SI{-30.1}{\percent}).
+The percentage drops reported in Table~\ref{tab:main} and
+Table~\ref{tab:scale} use the raw difference normalised by the
+quiet-time mean (Eq.~\eqref{eq:drop} below) and remain the headline
+effect sizes; the cross-fitted-adjusted drops are reported as the
+calibrated sensitivity metric.
 
 Storm epochs are not evenly distributed across the covariate cells
 (Table~\ref{tab:balance}): 16.7\% occur in June 2025 versus 4.6\% of quiet
@@ -384,8 +390,9 @@ episode (and by month for quiet epochs). As a non-parametric cross-check,
 we also predict each storm epoch from a baseline fitted only to quiet
 epochs (month $\times$ hour-of-day $\times$ day-of-week cell means, with
 hierarchical fallback), both in-sample and with leave-one-month-out
-cross-fitting. The three estimates are reported in Table~\ref{tab:main}
-and Appendix~\ref{app:sensitivity}.
+cross-fitting; the cross-fitted variant is the residualizer used for the
+headline permutation tests (Section~3.3). The estimates are reported in
+Table~\ref{tab:main} and Appendix~\ref{app:sensitivity}.
 
 \begin{table}[h]
 	\centering
@@ -440,28 +447,33 @@ $Kp \ge 6$ (major storms). The quiet reference is $Kp < 3$, and the
 unsettled bins $3 \le Kp < 5$ are included for visualisation of the
 monotonic gradient.
 
-\subsection{Block permutation test}
+\subsection{Episode-level permutation test}
 
 To test statistical significance while accounting for temporal
-autocorrelation, we use a block permutation procedure
-\citep{davison1997}:
+autocorrelation and storm-episode clustering, we use an
+episode-level permutation procedure. The independent unit of the
+series is not the 3-h epoch but the storm episode: 58 episodes
+separated by quiet intervals of more than 12\,h carry the storm
+signal (Section~2.2), and the epochs within an episode are strongly
+autocorrelated.
 
 \begin{enumerate}
 	\item \textbf{Test statistic:}
 	      $\Delta = \operatorname{mean}(\text{residual} \mid Kp \ge 5)
-		      - \operatorname{mean}(\text{residual} \mid Kp < 3)$.
-	\item \textbf{Blocking:} The time series is divided into non-overlapping
-	      blocks of 24 consecutive 3\,h epochs (i.e. 72\,h = three full
-	      diurnal cycles). Each block is treated as an exchangeable unit,
-	      preserving the within-block temporal structure.
-	\item \textbf{Permutation:} The 24-epoch (72\,h) blocks of the residual
-	      series are shuffled at the block level (via a random permutation
-	      of block indices): for each of $N_{\text{perm}} = 50\,000$
-	      iterations, the residual blocks are re-ordered while the $Kp$
-	      sequence is held at its observed positions, and the test
-	      statistic $\Delta_{\text{perm}}$ is recomputed. This tests
-	      H$_0$: the residual series is independent of the observed
-	      temporal sequence of geomagnetic activity. We deliberately do
+	      - \operatorname{mean}(\text{residual} \mid Kp < 3)$,
+	      computed on the cross-fitted residuals of Section~3.1.
+	\item \textbf{Permutation units:} Each storm episode is grouped
+	      with its preceding quiet gap into a gap+episode unit. The
+	      units are shuffled as whole blocks among fixed slots that
+	      tile the observed timeline; unit contents are truncated or
+	      tile-padded to the slot length, so the slot structure
+	      (storm and quiet positions, total length) is held fixed
+	      while the assignment of episode content to slots is
+	      randomised.
+	\item \textbf{Permutation:} For each of $N_{\text{perm}} = 50\,000$
+	      iterations the units are re-assigned to slots (via a random
+	      permutation of unit indices) and the test statistic
+	      $\Delta_{\text{perm}}$ is recomputed. We deliberately do
 	      not permute the $Kp$ labels: geomagnetic activity is not
 	      exchangeable in time (solar-cycle, seasonal, and 27-day
 	      recurrence structure), so permuting labels would test a null
@@ -480,25 +492,29 @@ We apply the add-one (Davison-Hinkley) correction shown in
 Eq.~\eqref{eq:perm-p}, which yields a minimum resolvable
 p-value of $2 \times 10^{-5}$ at \SI{50000}{iterations}.
 
-For the 3-hourly $Kp$ series, the block length of 24 epochs spans
-exactly 72\,h (three full diurnal cycles), which strictly preserves the
-dominant diurnal variance structure of WSPR spot counts under
-permutation and encloses the majority of storm episodes (mean span
-$\approx 9$\,h; 58 episodes, Section~2.2). The test is therefore
-conservative with respect to within-storm autocorrelation: the block
-size exceeds the span of all episodes (longest span: 63\,h).
+The design is conservative. Under a full synthetic null built from
+quiet epochs (audit artifact \texttt{R2B\_B\_EPISODE\_2026-12-28}),
+the empirical type-I rate is 3.1--3.6\% against the nominal 5\%,
+because tile-padding of unequal-length units to fixed slot lengths
+widens the null distribution of $\Delta$; the corresponding
+Kolmogorov--Smirnov uniformity check fails, so the null $p$-values
+are non-uniform. The test is therefore used as a conservative gate:
+$p$-values at the permutation floor are honest lower bounds, and
+non-significance under this design is not evidence of absence. The
+preceding block-permutation design (24-epoch = 72\,h blocks,
+\citep{davison1997}) preserved the same diurnal structure but was
+superseded because after flare-hour exclusion a 24-row block no
+longer corresponds to 72\,h of wall-clock time and because fixed
+blocks split episodes at their boundaries.
 
-The same procedure is applied independently to $Dst$ ($Dst < -50$\,nT versus
-$Dst > -20$\,nT) and to pairwise comparisons between $Kp$ bins (all 9
-combinations) for the scale-dependence analysis. Because the $Dst$ series
-is hourly, its 24-step blocks span 24\,h (one full diurnal cycle) rather
-than 72\,h; a sensitivity check with 72-step blocks leaves the $Dst$
-result unchanged (zero exceedances at \SI{50000}{iterations}).
-
-The primary hypothesis test intentionally excludes unsettled conditions
-($3 \leq Kp < 5$, $N = 1\,116$ epochs) to maximise the statistical
-contrast between quiet and storm states. These epochs are included in
-the scale-dependent binned analysis (Section 4.2).
+The same episode-level procedure is applied independently to $Dst$
+($Dst < -50$\,nT versus $Dst > -20$\,nT) and to pairwise comparisons
+between $Kp$ bins (all 9 combinations) for the scale-dependence
+analysis. The primary hypothesis test intentionally excludes
+unsettled conditions ($3 \leq Kp < 5$, $N = 1\,116$ epochs) to
+maximise the statistical contrast between quiet and storm states.
+These epochs are included in the scale-dependent binned analysis
+(Section 4.2).
 
 \paragraph{Selection-bias normalization.} Headline results are
 computed on the transmitter-normalized series
@@ -532,7 +548,9 @@ ratio $S_{\text{obs}} / S_{\text{quiet}}$ (\SI{1.72}{\percent} at
 high latitude, pooled), because the quiet window is $16.2\times$ longer;
 the raw ratio must be normalized by 169/2738 before comparison.
 
-Block-size sensitivity (raw spot counts): rerunning the permutation with block = 8
+Block-size sensitivity (raw spot counts; measured under the
+block-permutation design that preceded the episode-level primary test
+of Section~3.3): rerunning the permutation with block = 8
 epochs (24\,h, one diurnal cycle) leaves every band $\times$ latitude
 cell unchanged or more significant: block = 24 is uniformly
 conservative relative to block = 8 across all nine cells; no cell
@@ -561,12 +579,13 @@ $\tau_{\text{int}}$ of 20.4 (20\,m), 17.5 (40\,m) and 14.6 (15\,m),
 i.e.\ ESS of 213 (20\,m), 249 (40\,m) and 298 (15\,m) epochs
 (= 639, 747 and 894\,h). This factor-of-15 to factor-of-20
 reduction from raw to effective sample size underscores the importance
-of the block permutation approach: a naive permutation test (treating
+of an episode-aware permutation design: a naive permutation test (treating
 each epoch as independent) would produce anti-conservative $p$-values.
 The ESS values are not computed on the storm subsample alone, where
 clustering further reduces the effective number of independent
-observations; the block permutation test with its 24-epoch (72\,h) block structure
-accounts for within-storm autocorrelation directly.
+observations; the episode-level permutation test of Section~3.3
+accounts for within-storm autocorrelation directly by shuffling whole
+gap+episode units.
 
 \subsection{Multiple testing correction}
 
@@ -648,7 +667,7 @@ headline permutation drops on spots per active transmitter are
 		episode-clustered CI. $\Delta$ is the raw storm-minus-quiet
 		difference (negative for loss); its magnitude is the absolute loss
 		reported in Table~\ref{tab:baseline}. $p$-values come from the
-		residual-based block permutation test of Section~3.3 (minimum
+		residual-based episode-level permutation test of Section~3.3 (minimum
 		resolvable $p$; zero exceedances).}
 	\label{tab:main}
 	\begin{tabular}{lcccr}
@@ -673,8 +692,7 @@ headline permutation drops on spots per active transmitter are
 \end{table}
 
 All three bands show a highly significant reduction in spot density during
-$Kp \ge 5$ conditions (block permutation, \SI{50000}{iterations},
-block = 24 epochs = 72\,h). On spots per active transmitter the
+$Kp \ge 5$ conditions (episode-level permutation, \SI{50000}{iterations}). On spots per active transmitter the
 effect is strongest on 15\,m (\SI{-30.1}{\percent}) and nearly
 identical on 20\,m and 40\,m (\SI{-23.9}{\percent} and
 \SI{-22.5}{\percent}); the corresponding raw-count drops are
@@ -693,7 +711,8 @@ Benjamini--Hochberg FDR correction across 6 tests
 
 The $Dst$-based analysis provides an independent check
 (Table~\ref{tab:dst}); however, because Table~\ref{tab:dst} reports
-residual differences without the day-of-week term, its $\Delta$ values are
+residual differences from a cross-fitted cell baseline without
+transmitter normalization, its $\Delta$ values are
 not directly comparable to the raw $Kp$ deltas in Table~\ref{tab:main}. The
 check rests on the sign and significance of the effect.
 
@@ -705,18 +724,19 @@ check rests on the sign and significance of the effect.
 		$Dst < \SI{-50}{nT}$, $N_{\text{quiet}} = 8\,962$ at
 		$Dst > \SI{-20}{nT}$). The remaining 3\,304 matched hours with
 		$-50 \le Dst \le -20$\,nT are excluded from this comparison.
-		$\Delta$ is the difference of mean residuals (month $\times$ hour
-		baseline model, without the day-of-week term); $p$ is the minimum
-		resolvable value (zero exceedances).}
+		$\Delta$ is the difference of mean residuals (cross-fitted quiet-only
+		cell baseline, hour $\times$ day-of-week shape, leave-one-month-out);
+		$p$ is the minimum resolvable value under the episode-level
+		permutation test (zero exceedances).}
 	\label{tab:dst}
 	\begin{tabular}{lrrl}
 		\toprule
 		Band  & $N_{\text{Dst}}$  & $\Delta_{\text{observed}}$ (spots/h)
-		      & $p$-value (block)                                                    \\
+		      & $p$-value (episode)                                                    \\
 		\midrule
-		20\,m & 13\,152           & $-25\,261$                           & $\le 2 \times 10^{-5}$ \\
-		40\,m & 13\,152           & $-17\,846$                           & $\le 2 \times 10^{-5}$ \\
-		15\,m & 13\,152           & $-6\,009$                            & $\le 2 \times 10^{-5}$ \\
+		20\,m & 13\,152           & $-26\,772$                           & $\le 2 \times 10^{-5}$ \\
+		40\,m & 13\,152           & $-19\,120$                           & $\le 2 \times 10^{-5}$ \\
+		15\,m & 13\,152           & $-6\,274$                            & $\le 2 \times 10^{-5}$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -731,6 +751,10 @@ bit-for-bit); the Dst parser fix (v1.6.5) did not affect the 18-month
 analysis window. The comparison artifact is
 \texttt{results/dst\_delta\_vs\_prefix.json} and the pre-fix snapshot is
 archived at \texttt{audit/perm\_test\_dst\_50k\_pre\_2026-10-19.json}.
+The headline $Dst$ numbers in Table~\ref{tab:dst} are the cross-fitted
+episode-level re-run (\texttt{audit/R2b\_ii\_paper\_numbers\_2026-12-28.json});
+the $p$-values remain at the permutation floor, so the verification
+conclusion is unaffected.
 
 \subsection{Scale-dependent effect}
 
@@ -800,23 +824,33 @@ The drop approximately doubles from $Kp = 5\text{--}6$
 ($\sim\SI{-18}{\percent}$) to $Kp = 6\text{--}7$ ($\sim\SI{-34}{\percent}$)
 for 20\,m and 40\,m. At $Kp \ge 7$, the reduction reaches
 \SIrange{52}{59}{\percent} across all bands---severe but not at blackout
-levels ($\SI{100}{\percent}$ loss). A block-permutation trend test across
-the three storm bins is significant for 20\,m ($p = 5.5\times10^{-4}$),
-40\,m ($p \le 2\times10^{-4}$) and 15\,m ($p = 0.013$).
+levels ($\SI{100}{\percent}$ loss). An episode-level trend test across
+the three storm bins (58 episodes; ordinal slope on $Kp$ scores
+0/1/2) gives Spearman $\rho = -0.326$ ($p = 0.013$) for 20\,m,
+$-0.296$ ($p = 0.025$) for 15\,m and $-0.183$ ($p = 0.168$) for 40\,m:
+the trend is significant for 20\,m and 15\,m but not for 40\,m. The
+ordinal-slope variant agrees for 20\,m ($p = 8.1\times10^{-3}$) and
+40\,m ($p = 2.5\times10^{-3}$) but not for 15\,m ($p = 0.108$); the two
+statistics disagree at 40\,m and 15\,m, so the trend claim rests on the
+bands where both agree.
 
-The scale-dependence is supported by pairwise block permutation tests between
+The scale-dependence is supported by pairwise episode-level permutation tests between
 $Kp$ bins (all 9 combinations; Table~\ref{tab:pairwise}). In the primary
 flare-free set (169 storm epochs), three of the nine pairwise comparisons
-survive Benjamini--Hochberg correction; when flare hours are included (198
-epochs, sensitivity analysis), six of nine survive. Table~\ref{tab:pairwise}
-reports the flare-included sensitivity analysis, so its q-values
-($p_{\text{FDR}}$ of the three exceptions: 0.063, 0.097, 0.855) refer to
-that set. In both sets the gradient is statistically supported as a trend, but
-the individual high-$Kp$ contrasts are not all resolved. The highest bin
-contains only 12 independent episodes, and an episode-level trend test gives
-Spearman $\rho = -0.28$ ($p = 0.036$), $-0.24$ ($p = 0.064$) and $-0.27$
-($p = 0.042$) for 20, 40 and 15\,m, respectively; the 40\,m episode-level
-trend is therefore marginal. A leave-one-episode-out jackknife preserves the
+survive Benjamini--Hochberg correction (20\,m $5\text{--}6$ vs $7+$,
+$p = 4.4\times10^{-3}$; 40\,m $6\text{--}7$ vs $7+$, $p = 3.6\times10^{-3}$;
+40\,m $5\text{--}6$ vs $7+$, $p = 3.6\times10^{-4}$); when flare hours are
+included (198 epochs, sensitivity analysis), six of nine survive.
+Table~\ref{tab:pairwise} reports the flare-included sensitivity analysis,
+so its q-values ($p_{\text{FDR}}$ of the three exceptions: 0.063, 0.097,
+0.855) refer to that set. Two secondary claims do not survive the
+episode-level re-run: the pairwise 15\,m $Kp$ $5\text{--}6$ vs $7+$
+contrast loses its nominal significance ($p = 0.038 \rightarrow 0.123$),
+and the 40\,m episode-level Spearman trend is not significant
+($p = 0.064 \rightarrow 0.168$); the BH-significant set of the primary
+pairwise family is unchanged (3/9). The individual high-$Kp$
+contrasts are therefore not all resolved, and the highest bin
+contains only 12 independent episodes. A leave-one-episode-out jackknife preserves the
 ordering of the three bin drops in all 58 replicates for every band
 (Appendix Table~\ref{tab:episode}), but this reflects the stability of the
 point ordering, not the significance of individual contrasts.
@@ -1013,7 +1047,7 @@ of both the primary effect and its scale-dependence (Table~\ref{tab:heldout}).
 		follows Eq.~\eqref{eq:drop} on raw spot counts with a 95\%
 		block-bootstrap CI; adjusted drop is from the negative-binomial
 		model of Eq.~\eqref{eq:glm} with 95\% episode-clustered CI.
-		$p$-values come from the residual block permutation test of
+		$p$-values come from the residual episode-level permutation test of
 		Section~3.3. See the archive-versus-live limitation in
 		Section~5.5. $N_{\text{total}} = 720$, $N_{\text{storm}} = 47$ and
 		$N_{\text{quiet}} = 439$ are identical across bands because the
@@ -1025,22 +1059,25 @@ of both the primary effect and its scale-dependence (Table~\ref{tab:heldout}).
 		\midrule
 		20\,m
 		& $-26.7$ [$-41.5$, $-3.4$]
-		& $-19.1$ [$-32.2$, $-3.6$] & $\le 2 \times 10^{-5}$ \\
+		& $-19.1$ [$-32.2$, $-3.6$] & $9.8 \times 10^{-4}$ \\
 		40\,m
 		& $-29.0$ [$-40.8$, $-14.0$]
-		& $-21.2$ [$-32.6$, $-7.7$] & $2 \times 10^{-4}$ \\
+		& $-21.2$ [$-32.6$, $-7.7$] & $6.0 \times 10^{-5}$ \\
 		15\,m
 		& $-22.1$ [$-42.5$, $22.8$]
-		& $-23.4$ [$-40.4$, $-1.7$] & $8 \times 10^{-5}$ \\
+		& $-23.4$ [$-40.4$, $-1.7$] & $1.2 \times 10^{-3}$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-All three bands show negative drops, significant under the residual block
-permutation test of Section~3.3: $\SI{-26.7}{\percent}$ (20\,m,
-$p \le 2 \times 10^{-5}$), $\SI{-29.0}{\percent}$ (40\,m,
-$p = 2 \times 10^{-4}$), and $\SI{-22.1}{\percent}$ (15\,m,
-$p = 8 \times 10^{-5}$). The $p$-values test the residualised series,
+All three bands show negative drops, significant under the residual
+episode-level permutation test of Section~3.3: $\SI{-26.7}{\percent}$
+(20\,m, $p = 9.8 \times 10^{-4}$), $\SI{-29.0}{\percent}$ (40\,m,
+$p = 6.0 \times 10^{-5}$), and $\SI{-22.1}{\percent}$ (15\,m,
+$p = 1.2 \times 10^{-3}$). The 15\,m replication survives at
+$p = 1.2 \times 10^{-3}$; the earlier in-sample value
+($8 \times 10^{-5}$, disputed in the external audit) is superseded by
+this honest episode-level estimate. The $p$-values test the residualised series,
 whereas the absolute-loss confidence interval in Table~\ref{tab:baseline}
 is computed on raw spot counts; for 15\,m that interval still includes
 zero, reflecting its smaller effect size rather than a sample-size deficit
@@ -1486,7 +1523,7 @@ establishing a unique mechanism attribution.
 	      period is not to discover new effects but to confirm the direction
 	      and order of magnitude of the primary results and the
 	      scale-dependence gradient on independent data.
-	      The primary effect replicates on all three bands in the held-out data ($p \le 2 \times 10^{-4}$). The held-out power for scale-dependence is limited by the small number of storm epochs ($N = 47$); the scale-dependent effect should therefore be regarded as a training-set result directionally confirmed by held-out, not as an independently powered claim.
+	      The primary effect replicates on all three bands in the held-out data ($p \le 1.2 \times 10^{-3}$). The held-out power for scale-dependence is limited by the small number of storm epochs ($N = 47$); the scale-dependent effect should therefore be regarded as a training-set result directionally confirmed by held-out, not as an independently powered claim.
 	      A 6-month
 	      replication is planned but not yet complete due to wspr.live server
 	      throughput limits.
@@ -1495,7 +1532,7 @@ establishing a unique mechanism attribution.
 	      period from January--March to January--June 2026 to increase
 	      storm sample size ($N_{\text{storm}} = 47 \rightarrow 70$).
 	      The primary effect remains significant on all three bands
-	      ($p < 0.01$), but the 15\,m drop weakens from \SI{-22.1}{\percent}
+	      ($p < 0.05$), but the 15\,m drop weakens from \SI{-22.1}{\percent}
 	      to \SI{-10.0}{\percent}. This is consistent with seasonal
 	      dependence (summer sporadic-E and lower storm frequency in
 	      April--June) and does not invalidate the January--March result;
@@ -1562,12 +1599,17 @@ establishing a unique mechanism attribution.
 	\item \textbf{Dst source:} Provisional (not final) Dst data from WDC Kyoto
 	      are used. Final data become available with approximately 1-year
 	      delay and may contain systematic corrections.
-	\item \textbf{Statistical assumptions:} The block permutation test assumes
-	      that within-block stationarity holds and that the block size
-	      (24 epochs = 72\,h) exceeds the autocorrelation timescale. At
-	      72\,h, the block spans three full diurnal cycles and exceeds
-	      the span of every storm episode (mean span $\approx 9$\,h,
-	      longest 63\,h).
+	\item \textbf{Statistical assumptions:} The episode-level permutation test
+	      assumes that gap+episode units are exchangeable across the fixed
+	      slots of the timeline. Tile-padding of unequal-length units to
+	      slot length makes the null distribution of the test statistic
+	      non-uniform: under a full synthetic null the empirical type-I
+	      rate is 3.1--3.6\% against the nominal 5\%, and the
+	      Kolmogorov--Smirnov uniformity check fails
+	      (audit artifact \texttt{R2B\_B\_EPISODE\_2026-12-28}). The test
+	      is therefore conservative: $p$-values at the permutation floor
+	      are honest lower bounds, and non-significance under this design
+	      (e.g.\ the 40\,m trend) is not evidence of absence.
 	\item \textbf{One sampled hour per $Kp$ epoch (latitude analysis):}
 	      The $Kp$ join of the latitude-group analysis samples one hour
 	      per 3-hour epoch (the hour of the $Kp$ timestamp), yielding 169
@@ -1592,8 +1634,9 @@ establishing a unique mechanism attribution.
 	      them into episodes separated by more than 12~h yields 58 distinct
 	      storm episodes (scripts/storm\_episodes.py), so the effective
 	      number of independent storm events is $N_{\text{eff}} \approx 58$,
-	      not 198. The block permutation test with a 24-epoch (72~h) block size partially
-	      accounts for this serial dependence, but the effective sample size
+	      not 198. The episode-level permutation test accounts for this
+	      serial dependence by construction (whole gap+episode units are
+	      shuffled), but the effective sample size
 	      is smaller than the nominal storm-slot count suggests.
 	\item \textbf{Archive vs live database revision.} The wspr.live
 	      database is continuously updated as amateur radio operators
@@ -1642,9 +1685,10 @@ establishing a unique mechanism attribution.
 	      maps was not performed and remains future work.
 	\item \textbf{Episode-level power:} The 198 storm epochs correspond to
 	      58 episodes; the $Kp \ge 7$ bin contains 12 episodes. The
-	      episode-level trend test is marginal for 40\,m ($p = 0.064$) and
-	      the 15\,m $6\text{--}7$ vs $\ge 7$ contrast is unresolved
-	      ($p = 0.855$). The gradient should be treated as suggestive at the
+	      episode-level Spearman trend is not significant for 40\,m
+	      ($p = 0.168$), and the 15\,m $5\text{--}6$ vs $\ge 7$ pairwise
+	      contrast is no longer nominally significant ($p = 0.123$;
+	      previously $0.038$). The gradient should be treated as suggestive at the
 	      highest $Kp$.
 	\item \textbf{Frequency ordering:} The raw held-out ordering inverts:
 	      15\,m is the smallest drop (\SI{-22.1}{\percent}) and 40\,m the
@@ -1688,7 +1732,7 @@ in WSPR spot density, with five principal conclusions:
 	\item \textbf{Primary effect:} Storm-induced reduction of spots per active transmitter is
 	      \SI{-23.9}{\percent} (20\,m), \SI{-22.5}{\percent} (40\,m), and
 	      \SI{-30.1}{\percent} (15\,m), all significant at
-	      $p \le 2 \times 10^{-5}$ (block permutation,
+	      $p \le 2 \times 10^{-5}$ (episode-level permutation,
 	      \SI{50000}{iterations}). On raw spot counts, covariate-adjusted
 	      estimates are \SI{-33.6}{\percent}, \SI{-27.1}{\percent} and
 	      \SI{-39.8}{\percent}, respectively, with cluster-robust CIs
@@ -1697,17 +1741,20 @@ in WSPR spot density, with five principal conclusions:
 	\item \textbf{Scale-dependence:} The reduction grows with storm
 	      intensity: $\sim\SI{-18}{\percent}$ at $Kp = 5\text{--}6$,
 	      $\sim\SI{-34}{\percent}$ at $Kp = 6\text{--}7$, and
-	      $\sim\SI{-53}{\percent}$ at $Kp \ge 7$. A block-permutation trend
-	      test is significant on all three bands, and 6 of 9 pairwise
-	      comparisons survive Benjamini--Hochberg correction. The highest
-	      bin is sparse (38 epochs, 12 episodes), the episode-level trend is
-	      marginal for 40\,m, and the 15\,m $6\text{--}7$ vs $\ge 7$
-	      contrast is unresolved; the gradient is therefore well supported
+	      $\sim\SI{-53}{\percent}$ at $Kp \ge 7$. The episode-level
+	      Spearman trend is significant for 20\,m and 15\,m
+	      ($p = 0.013$, $0.025$) but not for 40\,m ($p = 0.168$);
+	      three of nine pairwise contrasts survive Benjamini--Hochberg
+	      correction in the primary flare-free set (six of nine in the
+	      flare-included sensitivity set). The highest
+	      bin is sparse (38 epochs, 12 episodes), the 15\,m $5\text{--}6$
+	      vs $\ge 7$ contrast is no longer nominally significant, and the
+	      gradient is therefore well supported
 	      overall but not at the highest $Kp$.
 	\item \textbf{Independent replication:} On a held-out period
 	      (January--March 2026, updated live-database pull), the primary
-	      effect replicates in direction on all three bands under the residual block
-	      permutation test ($p \le 2 \times 10^{-4}$; the 15\,m raw 95\% CI
+	      effect replicates in direction on all three bands under the residual episode-level
+	      permutation test ($p \le 1.2 \times 10^{-3}$; the 15\,m raw 95\% CI
 	      includes zero). The adjusted held-out drops are
 	      \SIrange{19}{23}{\percent} with CIs excluding zero, smaller than
 	      the training values; the replication is directional rather than
@@ -1983,10 +2030,10 @@ the extended January--June 2026 window as a sensitivity check. The
 primary held-out analysis above keeps the frozen January--March extract
 ($N_{\text{storm}} = 47$ per band); the extended window has
 $N_{\text{storm}} = 70$ per band. All three bands remain significant at
-$p < 0.01$, while the 15\,m drop weakens from \SI{-22.1}{\percent} to
+$p < 0.05$, while the 15\,m drop weakens from \SI{-22.1}{\percent} to
 \SI{-10.0}{\percent}, consistent with the seasonal sensitivity of 15\,m
-discussed in the Limitations. $p$-values are from the residual block
-permutation test of Section~3.3; ratio CIs are 95\% block-bootstrap
+discussed in the Limitations. $p$-values are from the residual
+episode-level permutation test of Section~3.3; ratio CIs are 95\% block-bootstrap
 intervals (24-epoch blocks, 1\,000 resamples, seed 42).
 
 \begin{table}[h]
@@ -1998,9 +2045,9 @@ intervals (24-epoch blocks, 1\,000 resamples, seed 42).
 		\toprule
 		Band & $N_{\text{storm}}$ & Drop (\%) & $p$-value & Absolute loss ratio \\
 		\midrule
-		20\,m & 70 & $-22.4$ & $4.0 \times 10^{-4}$ & $0.98$ [$0.14$, $1.89$] \\
-		40\,m & 70 & $-21.8$ & $8.0 \times 10^{-5}$ & $1.08$ [$0.48$, $1.90$] \\
-		15\,m & 70 & $-10.0$ & $4.8 \times 10^{-3}$ & $0.26$ [$-0.64$, $0.96$] \\
+		20\,m & 70 & $-22.4$ & $3.6 \times 10^{-4}$ & $0.98$ [$0.14$, $1.89$] \\
+		40\,m & 70 & $-21.8$ & $2.0 \times 10^{-5}$ & $1.08$ [$0.48$, $1.90$] \\
+		15\,m & 70 & $-10.0$ & $2.3 \times 10^{-2}$ & $0.26$ [$-0.64$, $0.96$] \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -2064,7 +2111,7 @@ v1.4.0 version DOI was
 	\item Data download scripts for WSPR (wspr.live ClickHouse API),
 	      $Kp$ (GFZ Potsdam), and $Dst$ (WDC Kyoto).
 	\item Unified schema generation (Parquet).
-	\item Exploratory data analysis with binned analysis, block permutation
+	\item Exploratory data analysis with binned analysis, permutation
 	      tests, and all plots.
 	\item Reproducible execution via the Python scripts in \texttt{scripts/} and \texttt{data/scripts/}.
 	\item Round-3 scripts: \path{scripts/round3_effect_sizes.py},

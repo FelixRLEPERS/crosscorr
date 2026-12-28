@@ -12,12 +12,13 @@ Perspective после R2b-ii. NeurIPS D&B — только если подав�
 
 ## Правки, внесённые при фиксации (сессия 2026-12-28)
 
-1. **Вердикт crossfit+episode — НЕ «PASS».** По prereg-критериям
-   (`docs/R2B_PREREG.md`) обе episode-руки = **FAIL по KS-равномерности в
-   КОНСЕРВАТИВНУЮ сторону**; решение сессии 2026-12-28 (записано в
-   `audit/R2B_B_EPISODE_2026-12-28.md`, раздел 2x2 attribution): принять
-   консервативность как документированное ограничение, НЕ эскалировать в
-   R2b-i-c (NB GLM). В тексте ниже вердикты помечены корректно.
+1. **Вердикт crossfit+episode — точная формулировка:** по prereg-критериям
+   (`docs/R2B_PREREG.md`) — **PASS по type-I + attenuation + coverage;
+   FAIL по KS-равномерности (консервативно)**; решение сессии 2026-12-28
+   (записано в `audit/R2B_B_EPISODE_2026-12-28.md`, раздел 2x2
+   attribution): принять консервативность как документированное
+   ограничение, НЕ эскалировать в R2b-i-c (NB GLM). В тексте ниже
+   вердикты помечены корректно.
 2. **Все цитаты UNVERIFIED** (websearch в этом окружении сломан — HTTP 403;
    проверка по первоисточникам через скилл `research` ДО любого внешнего
    использования; по памяти выходные данные не цитировать).
@@ -108,7 +109,7 @@ null-калибровки локальные соседства сохраняю
 | In-sample + block (наивная, R2) | 0.092/0.081/0.073 | 0.70–0.80 | 0.63–0.79 | **FAIL** — конфаундировано |
 | Crossfit + block (R2b-i) | 0.095/0.092/0.092 | 0.92–1.02 | 0.91/0.91/0.94 | **FAIL** (type-I) |
 | In-sample + episode | 0.032/0.030/0.033 | 0.73–0.79 | 0.70/0.60/0.56 | FAIL (KS, консервативно) |
-| **Crossfit + episode (принят)** | **0.031/0.031/0.036** | **0.92–1.01** | **0.89–0.91** | **FAIL по prereg (KS), accept как limitation решением сессии 2026-12-28** |
+| **Crossfit + episode (принят)** | **0.031/0.031/0.036** | **0.92–1.01** | **0.89–0.91** | **PASS по prereg (type-I + attenuation + coverage); FAIL по KS-равномерности (консервативно); accept как limitation решением сессии 2026-12-28** |
 
 Источник: `audit/R2B_B_EPISODE_2026-12-28.md` (2×2 attribution), type-I
 15m/20m/40m, N2 realistic. KS-FAIL в обеих episode-руках — КОНСЕРВАТИВНЫЙ
@@ -254,9 +255,13 @@ R2b-i-a: block 24/48/112 — все FAIL (0.077–0.097). Эпизод ~13h ко
 После фиксации этого draft завершился R2b-ii (`audit/R2B_II_REPORT.md`):
 primary drop_cf_adj = −27.4/−24.2/−29.2% (20m/40m/15m), все p на честном
 полу 2e-5; held-out frozen — все 3 значимы с честными p (15m p=1.2e-3);
-trend mixed (40m episode-level p=0.168 не значим). Effect sizes **не**
-выросли так, как ожидалось сессия (40m/15m ниже диапазона) — в Position paper
-цитировать только финальные числа из `audit/R2B_II_REPORT.md`, не ожидания.
+trend mixed (40m episode-level p=0.168 не значим). **Синтетическая
+инъекционная attenuation (0.70–0.80, in-sample) на реальных данных НЕ
+материлизовалась: cf-adjusted ≈ raw** (−27.4/−24.2/−29.2 vs
+−23.9/−22.5/−30.1). Интерпретация: cell-mean absorption в реальных бурях
+меньше, чем моделирует инъекционный эксперимент. Ожидания сессии до
+прогона (включая диапазон −28–32% для effect sizes) **не цитировать** —
+в Position paper только финальные числа из `audit/R2B_II_REPORT.md`.
 
 ## 6. Ограничения и open questions
 
@@ -290,8 +295,10 @@ trend mixed (40m episode-level p=0.168 не значим). Effect sizes **не**
 
 1. ~~Зафиксировать структуру~~ — выполнено этим коммитом.
 2. ~~R2b-ii~~ — выполнено 2026-12-28 (`audit/R2b_ii_paper_numbers_2026-12-28.json`).
-3. Paper 1 update (числа + Methods + figures + `docs/AI_ASSISTANCE.md`) — по
-   GO пользователя на числа R2b-ii.
+3. ~~Paper 1 update (числа + Methods + figures + `docs/AI_ASSISTANCE.md`)~~ —
+   выполнено 2026-12-28 по GO пользователя на числа R2b-ii: `main.tex` +
+   `main_ru.tex` синхронно, PDF пересобраны (39/44 стр., 0 ошибок),
+   `AI_ASSISTANCE.md` + CHANGELOG обновлены; marked-копии — на release.
 4. Position paper draft (6–10 стр.) — после paper 1; citations проверить через
    `research`-скилл (сейчас UNVERIFIED); empirical section = 2×2 матрица +
    crossfit→attenuation; площадка — по решению пользователя.
