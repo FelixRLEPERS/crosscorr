@@ -7,7 +7,7 @@
 # '#' lines below; the checksum verdict and exit code are unaffected.
 #
 # SECTION 1 - tracked in git: present on any clone.
-#   Check on a fresh clone:  head -n 422 checksums_v1.6.5.txt | sha256sum -c -
+#   Check on a fresh clone:  head -n 423 checksums_v1.6.5.txt | sha256sum -c -
 f25c31913353c141577c05ad202f4be8615149888a2383935a609bec5a971030  .coverage_report.txt
 da174810e963e9aa366a35869a3f062e5e499bd406b31cb5cf2e60fb299133de  .cursorrules
 7ca6ec9b7a4c24881326253297b483cdf4ab150e53f8106ec272ed28e79f4ea9  .env.example
@@ -15,7 +15,7 @@ a6cb61bcbe8d357b6d52356b983491459a6df796862a89cace390d3acbfb9b40  .gitattributes
 a4a86be73fdbc23c2d8d1a7d5130c00543105cf1591e56341aac1838338194f3  .github/workflows/ci.yml
 db6a924e7555613cf9e812984bec9615a5763fec83f76dc12968991351622027  .gitignore
 2114b2794969624286c3eef574dc4ef1c2ef441a2fcfe57bc6c24fede9b082f1  .pre-commit-config.yaml
-b88126fb0c147ea89b5aab25ba4ac04f7153f562499f91cea1bb97b74b82b8a8  AGENTS.md
+4871992554dcdede390e7a7a7b8c1478819d1457492fd610ccf778da415eac42  AGENTS.md
 e4c09fd803885a455f986ac5c567b4bfb1ba514072c0857fce3085f0420d1ea7  AGENTS_AUDIT.md
 030e60def1c18e7f4c936cbf73e87619847d20282dc82acb7f33bb0109412916  AUDIT_REPORT.md
 00d5d4c13c08094302fefc0efa8263bc7b6920750631cd7542149c2c74b00037  CHANGELOG.md
@@ -183,8 +183,8 @@ f0d2a61bf53705c26d4a2526a83e417fc88309def9d1562b4f3d0034ed1cbdab  data/scripts/r
 5cc58f2779fce2efec98d9492209cced3cc47f6c5be09153ab976832a55c300b  docs/AUDIT_START_NEXT_SESSION.md
 7b616be96b7bbac1a76a2a2d6cbecd8218d89ad6f560f75ca73fb3daba266447  docs/BOOTSTRAP.md
 d4e3fb17e8d124d8043116d4d60310c597fba05e25adfb14fec8b626a4772749  docs/CORRECTION_NOTE_2026-11-17.md
-c45c6df2cb3402d849bc55583ec8366ffbdceb85ddd5d16596e2b6ad642886d9  docs/COVER_LETTER.pdf
-fa57ce8a34a4564099e21eb29248787e14523c945298195ce44176ec8be9ee05  docs/COVER_LETTER.tex
+eaf8e1d30abf500dd031aa48f797801683fdac7b7381d1ec0632d270f07d36db  docs/COVER_LETTER.pdf
+498a2936a698dafcc7c15527c8f61e12c7ed65061d3e3a936c99d5167ec85a92  docs/COVER_LETTER.tex
 7edf26f661abf6ef4f44d995855efd3f03ad64c9b04ff7e2561879f27c364f52  docs/DATA_PIPELINE.md
 bf3ec7524f93ce0aff5dff0f5a47223bf48a295a04f8a9f6e59351c625575e16  docs/DELTA_2026-10-12.md
 50152d11eb8978fab639d3d57e962d66bcfcb76734b304b7514f8af0f6c34062  docs/DELTA_2026-10-13.md
@@ -267,6 +267,7 @@ b919b03b5cf46b63fc9eb24dcbe6c136b21509052ae10aa81cf0d30cc58e2765  paper/figures/
 c5a682e92f1c2097ccdd82980d10ec0cbec8507c7b234cde6f40afbfd8765fa6  paper/lstid_pilot_may2024.png
 8c71e5755e3670c6e7e7211ccb0b888dbe23784ea5ce44e24bfc5376737e9278  paper/main.tex
 a2e6133aacb1b8e49103786aa4681fda040fdbe0878e83e857f54ec91ce433ef  paper/main_marked.tex
+c32a5cc4ce3f536706d4a58dbe6ec7c2f509b34647ea7b0ba288b555419e8417  paper/main_marked_v1.6.5.tex
 5c443f6d4409c9a4afc91329d5a0869a4b85b170a5089f0bde13f88656927aaa  paper/main_ru.tex
 a981f275bcdaa40624f0df3329239c8a259a5a2e2b1844801fc765440a42efea  paper/main_ru_marked.tex
 da3a552c296cf66ce0e166136c56e70f5c5496ef70b1ca2f60323e021c05aa2d  paper/numbers.tex
