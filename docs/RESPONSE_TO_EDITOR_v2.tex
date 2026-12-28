@@ -1,0 +1,500 @@
+\documentclass[11pt]{article}
+
+\usepackage{cmap}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=false,hidelinks,pdfauthor={Petrov \& Petrov},
+            pdftitle={Response to Editor - Manuscript 2026SW005535 (Resubmission)}}
+
+\newcommand{\comment}[1]{\par\smallskip\noindent\textbf{[Comment]} \emph{#1}\par}
+\newcommand{\response}[1]{\par\smallskip\noindent\textbf{[Response]} #1\par}
+\newcommand{\changes}[1]{\par\smallskip\noindent\textbf{[Changes]} #1\par\smallskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Response to Editor --- Manuscript 2026SW005535
+(Resubmission)}
+\end{center}
+
+\vspace{0.5ex}
+
+\noindent\textbf{Journal:} Space Weather (AGU)\\
+\textbf{Editor:} Jiaojiao Zhang\\
+\textbf{Date:} 2026-12-28
+
+\vspace{0.8ex}
+\hrule
+\vspace{1.2ex}
+
+Dear Dr. Zhang,
+
+Thank you for your assessment of our manuscript and for encouraging
+resubmission. This letter summarizes the revision performed since the
+desk rejection of November 2026 and documents, point by point, the closure
+of a structured internal review conducted before this resubmission.
+
+\section*{Editor summary}
+
+The November 2026 decision was a \textbf{format-only desk rejection with
+zero reviews}: the scientific content had not been evaluated. In the
+intervening period we undertook a major methodological revision. Before
+resubmission we exported the complete manuscript bundle (manuscript text
+plus all committed machine-readable artifacts) and had it reviewed by an
+external large language model --- an \textbf{AI-assisted internal review,
+not a peer review}; the full review text is archived in the repository
+(\texttt{audit/AUDIT\_2026-12-28\_external\_qwen4.md}) and we reproduce
+its findings and our closures below for transparency. The review issued a
+\emph{needs-rework (major revision)} verdict: 2 blocker-level items,
+4 major items and 7 minor items. All are now closed (R-sprint R1--R9,
+commits \texttt{cc02e59..33883b0}, 2026-12-28, CPU-only).
+
+The revision changed the \emph{inference design}, not the data and not
+the primary effect:
+
+\begin{enumerate}
+\item \textbf{Permutation design.} Fixed-length 24-epoch block
+permutation was replaced by an \textbf{episode-level permutation}
+(contiguous storm-episode plus preceding-gap units, mask geometry
+fixed). Null calibration showed the block design inflated the type-I
+error (empirical 0.072--0.089 at nominal 0.05) through the interaction of
+AR(1) autocorrelation with the clustered storm mask; the episode design
+yields a conservative empirical type-I of 0.033--0.040.
+\item \textbf{Residualization.} In-sample cell means were replaced by a
+\textbf{leave-one-month-out cross-fitted quiet-only cell baseline}. This
+removes the residualisation-created significance flagged by the review
+(held-out 15\,m: in-sample residual $p = 8\times10^{-5}$ vs.\ raw
+$p = 0.258$) and is measured, not assumed, to preserve effect size
+(synthetic injection attenuation 0.92--1.01 under cross-fitting vs.\
+0.71--0.80 under in-sample residualisation).
+\item \textbf{Scale-dependence trends re-estimated on the primary
+metric} (TX-normalized, flare-free): significant for 20\,m
+($p = 0.014$) and 40\,m ($p = 0.024$), \emph{not} significant for 15\,m
+($p = 0.055$). This supersedes the earlier flare-included trend
+(40\,m $p = 0.168$, n.s.; 15\,m $p = 0.025$, significant): the basis
+change flipped which bands are significant, and the manuscript states
+this explicitly rather than presenting the flattering basis.
+\end{enumerate}
+
+Three headline claims therefore changed honestly: the 15\,m trend was
+demoted to not significant, the 40\,m trend was promoted to significant,
+and the held-out 15\,m result now cites the raw ($p = 0.258$) and
+episode-level residual ($p = 1.2\times10^{-3}$) $p$-values side by side,
+with the old $8\times10^{-5}$ value explicitly labelled superseded. The
+primary drops themselves are unchanged
+($-$23.9\,/\,$-$22.5\,/\,$-$30.1\,\% for 20/40/15\,m, episode-level
+permutation $p \le 2\times10^{-5}$).
+
+\textbf{Traceability.} Every number cited in the body text is generated
+from committed JSON artifacts through a numbers-map
+(\texttt{paper/numbers.tex}, 52 entries;
+\texttt{results/numbers\_map.json} records value $\rightarrow$ JSON key
+path $\rightarrow$ artifact sha256 $\rightarrow$ script sha256), validated
+by a three-layer check wired into pre-commit and CI.
+
+\textbf{Formatting compliance} (the original desk-rejection grounds) is
+maintained after the revision: three Key Points of 99/113/129 characters
+(limit 140), Abstract of 207 words, Conflict-of-Interest statement, and
+dataset/code cited with version DOIs of a single Zenodo record (concept
+DOI \url{https://doi.org/10.5281/zenodo.23285958}; data v11 version DOI
+\url{https://doi.org/10.5281/zenodo.23802881}; code v1.6.4 version DOI
+\url{https://doi.org/10.5281/zenodo.23895056}; the code archive v1.6.5
+will be deposited under the same concept DOI at resubmission). A marked
+copy (latexdiff against tag \texttt{v1.6.4}) will be regenerated at
+submission time.
+
+The point-by-point closures follow. Item text is paraphrased from the
+archived review (Russian original); \texttt{[Changes]} entries cite
+commits, files and artifacts.
+
+\section*{Blocker-level items}
+
+\subsection*{BLOCKER-1. Ratio confidence interval for 15\,m incompatible
+with component CIs}
+
+\comment{The 15\,m held-out loss CI $[-3738, +7171]$ includes zero while
+the training CI is strictly positive, yet the ratio CI was reported as
+$[0.0467, 1.5748]$. If at least 2.5\,\% of numerator bootstrap draws are
+negative, the 2.5th percentile of the ratio must be negative. Diagnosis:
+\texttt{abs()} or positive-only conditioning somewhere in
+\texttt{scripts/abs\_loss\_ratio\_ci.py}.}
+
+\response{Confirmed as a bug. The ratio was formed from truncated
+(positive-only) draws instead of per-iteration signed draws. The fix
+forms the ratio per iteration index from signed bootstrap draws of the
+numerator and denominator, with no \texttt{abs()} and no
+positive-only filtering; a sign-consistency guard (the ratio-CI lower
+bound must be compatible with the sign of the numerator CI lower bound)
+and a golden test were added. Regenerated on the frozen inputs, the
+15\,m ratio CI is now $[-0.72, 1.56]$ (January--March 2026) and
+$[-0.64, 0.96]$ (January--June 2026): the lower bound is negative in
+both windows, consistent with the component CIs that include zero. The
+20\,m and 40\,m ratios are unchanged (their component CIs are strictly
+positive).}
+
+\changes{Commits \texttt{cc02e59}, \texttt{c71abb0};
+\texttt{results/abs\_loss\_ratio\_ci*.json} regenerated on frozen
+inputs; tables \texttt{tab:baseline} and \texttt{tab:heldout\_sensitivity}
+synced (EN and internal RU version); sign-consistency test added.}
+
+\subsection*{BLOCKER-2. Dst artifact older than the parser fix}
+
+\comment{The resubmission was claimed ``after the Dst parser bug fix
+(v1.6.5)'', but \texttt{perm\_test\_dst\_50k.json} was generated
+2026-10-19 by an untracked script (\texttt{tmp\_audit5\_stats.py}) ---
+before the fix. Either the fix did not touch the 18-month window (show
+$\Delta = 0$ before/after) or the table was not regenerated.}
+
+\response{Addressed on both fronts. (1) \emph{Provenance:} a tracked
+script \texttt{scripts/perm\_test\_dst.py} (faithful reproduction of the
+original statistics section) was added and the 50\,000-iteration Dst
+block permutation re-run on post-fix data: all per-band $p$-values and
+$\Delta_{\mathrm{Dst}}$ values are \textbf{bit-identical} to the
+2026-10-19 snapshot ($\Delta = 0$). The parser fix restored 644 missing
+hourly values that lie outside the comparison window, so the fix does
+not affect the 18-month analysis. The pre-fix snapshot is archived
+(\texttt{audit/perm\_test\_dst\_50k\_pre\_2026-10-19.json}), the
+comparison artifact is \texttt{results/dst\_delta\_vs\_prefix.json}, and
+a verification paragraph was added to the paper (EN and RU). (2)
+\emph{Headline numbers:} the Dst table has since been re-estimated under
+the revised design (cross-fitted hour $\times$ day-of-week baseline,
+episode-level permutation): $\Delta = -26\,772 / -19\,120 / -6\,274$
+spots/h for 20/40/15\,m, $p$ at the permutation floor. A day-of-week
+sensitivity check (R9) re-ran the identical construction with and
+without the day-of-week term: each band's $\Delta$ shifts by at most
+0.66\,\% and $p$ remains at the floor in both variants, so the headline
+does not hinge on the day-of-week term.}
+
+\changes{Commits \texttt{787611a}, \texttt{3afcfc8} (R5 verification),
+\texttt{3026be3} (headline re-run), \texttt{33883b0} (day-of-week
+sensitivity, \texttt{audit/R9\_dst\_dow\_2026-12-28.json}); paper
+Section~4.1 Dst paragraph and the Dst table caption; provenance manifest
+\texttt{results/provenance\_manifest\_2026-12-28.json}.}
+
+\section*{Major items}
+
+\subsection*{MAJOR-1. Primary metric vs.\ scale-dependence claims}
+
+\comment{The primary metric is flare-free TX-normalized, but the trend
+tests and the 6/9 pairwise result were computed on flare-included raw
+counts; on the primary metric the BH-corrected pairwise count is 3/9.
+The Conclusions cited ``6 of 9 pairwise survive BH'' without the
+sensitivity-set qualifier, and the Abstract mixed the normalized
+headline and the raw NB-adjustment in one sentence.}
+
+\response{The trend was re-estimated on the primary basis (R4):
+episode-level Spearman on cross-fitted residuals of the TX-normalized,
+flare-free series gives 20\,m $\rho = -0.324$, $p = 0.014$; 40\,m
+$\rho = -0.294$, $p = 0.024$; 15\,m $\rho = -0.252$, $p = 0.055$
+(not significant). The flare-included reference trend is reported
+alongside (40\,m $p = 0.168$ n.s.; 15\,m $p = 0.025$ significant): the
+basis change flipped which bands are significant, and the manuscript
+now says so explicitly instead of presenting the flattering basis.
+Pairwise: the primary-basis BH result (3 of 9) is in the body text; the
+flare-included 6-of-9 result is retained only as an explicitly labelled
+sensitivity set. The Abstract labels both bases in place: the
+permutation claim cites the flare-free set (169 storm and 2\,738 quiet
+epochs out of 3\,920 matched epochs) and the negative-binomial claim
+cites the raw-count flare-included set (all 198 storm epochs).}
+
+\changes{Commits \texttt{09682a3}, \texttt{e7169ab};
+\texttt{scripts/r4\_trend\_primary.py} and artifact
+\texttt{audit/R4\_trend\_primary\_2026-12-28.json}; paper Abstract,
+Section~4.2 and Conclusions.}
+
+\subsection*{MAJOR-2. ``72\,h blocks'' are not 72\,h after flare
+exclusion}
+
+\comment{Flare hours are dropped before the series is cut into blocks of
+24 \emph{rows}; with 429 missing hours the wall-clock span of a block is
+variable (mean $\approx$80\,h), so ``block = 24 epochs = 72\,h'' is only
+exact for the flare-included series, and exchanging blocks in compressed
+time is an approximation.}
+
+\response{The block-permutation design was replaced outright by the
+episode-level permutation: the shuffle atom is the contiguous
+gap-plus-episode group with the mask geometry fixed, so the
+wall-clock-block ambiguity is moot. Section~3.3 was rewritten around
+the new design; the block-size question is retained as a sensitivity
+note. The replacement was not cosmetic --- the null calibration
+(MAJOR-3/MAJOR-4 below) showed the block design itself was
+mis-calibrated, independent of the wall-clock issue.}
+
+\changes{Commit \texttt{3026be3} (paper EN and RU); episode machinery in
+\texttt{scripts/r2\_null\_calibration.py} (vectorized in
+\texttt{805218b}); report
+\texttt{audit/R2B\_B\_EPISODE\_2026-12-28.md}.}
+
+\subsection*{MAJOR-3. Type-I error of the residual test not demonstrated
+(primary item)}
+
+\comment{In-sample cell-mean residualisation with unbalanced storm
+occupancy (June 2025: 16.7\% of storm vs.\ 4.6\% of quiet epochs) can
+break exchangeability of residuals under Kp-label permutation; the
+held-out 15\,m case (raw $p = 0.258$ vs.\ residual
+$p = 8\times10^{-5}$, a factor of $\sim$3000) looks like
+significance created by residualisation. Required: null calibration on
+synthetic data without the effect but with real Kp labels, cell
+occupancy and autocorrelation ($\sim$1000 runs), uniformity and
+type-I checks, injection of known effects to measure attenuation, and
+raw vs.\ residual $p$ side by side for the held-out period.}
+
+\response{Performed exactly as requested, under a pre-declared
+preregistration with acceptance zones and a fallback rule
+(\texttt{docs/R2B\_PREREG.md}; commits \texttt{c394af9},
+\texttt{ec17f4b}):
+
+\begin{itemize}
+\item \textbf{R2 (block design, in-sample residuals):} AR(1) synthetic
+nulls with real Kp labels and cell occupancy, 1000 runs $\times$ 1000
+permutations plus 500 effect injections (seed 42). Empirical type-I
+0.072--0.089 at nominal 0.05 (residual arm 0.088--0.089); KS
+uniformity fails ($p$ down to $3\times10^{-8}$). Verdict: FAIL --- the
+pre-declared fallback (cross-fitted baseline) was activated.
+\item \textbf{Diagnosis:} longer blocks do not repair the design
+(blocks 48/112 epochs: type-I 0.087/0.077 on the AR(1)-real arm), so
+the problem is the permutation \emph{unit}, not the block length (see
+MAJOR-4).
+\item \textbf{R2b-i-b (episode-level permutation + cross-fitted
+quiet-only baseline):} a 2$\times$2 attribution
+({in-sample, cross-fitted} $\times$ {block, episode}) shows (i) the
+episode design fixes the type-I error: empirical 0.033--0.040 at
+$\alpha = 0.05$ (conservative; the paper cites 3.1--3.6\,\%), and
+(ii) cross-fitting fixes attenuation and coverage: synthetic injection
+attenuation 0.92--1.01 vs.\ 0.71--0.80 under in-sample
+residualisation.
+\item \textbf{Injection on real data:} the cross-fitted-adjusted drop
+equals the raw drop (cf-adj $\approx$ raw) --- attenuation did not
+materialise on the real data. This is reported as a measured result,
+not an assumption.
+\item \textbf{Held-out 15\,m:} the raw $p = 0.258$ (block permutation
+on raw counts) and the episode-level residual $p = 1.2\times10^{-3}$
+are now cited side by side (Table~\texttt{heldout}); the old in-sample
+residual value $8\times10^{-5}$ is explicitly labelled superseded, and
+an archived-vs-live snapshot comparison was added
+(Table~\texttt{heldout\_versions}).
+\item \textbf{Accepted limitation:} the episode-level null is
+conservative (empirical type-I below nominal) and KS uniformity is not
+enforced as a gate; this is stated in Section~3.3 and in the
+Limitations.
+\end{itemize}}
+
+\changes{Commits \texttt{302f7e8} through \texttt{edbdfb3} (R2 $\rightarrow$
+R8 tier 1); artifacts \texttt{audit/R2\_null\_calibration\_2026-12-28.json},
+\texttt{audit/R2b\_*\_2026-12-28.json} and the \texttt{audit/R2B\_*.md}
+reports; paper Section~3.3 (rewritten), Section~4.4,
+Tables~\texttt{heldout} and \texttt{heldout\_versions}.}
+
+\subsection*{MAJOR-4. Block length vs.\ integrated autocorrelation time
+and 27-day recurrence}
+
+\comment{$\tau_{\mathrm{int}} \approx 20.4$ epochs $\approx 61$\,h, so a
+72\,h block is only $\approx 1.2\,\tau$; sensitivity existed only
+towards \emph{smaller} blocks. Sensitivity towards larger blocks
+(48/112/336 epochs), which would address the 27-day Kp recurrence and
+inter-block tails, was missing.}
+
+\response{Run (R2b-i-a): blocks of 48 and 112 epochs leave the
+type-I error above nominal (0.087 and 0.077 on the AR(1)-real arm) ---
+lengthening blocks alone does not restore exchangeability. The
+diagnosis identified the interaction of AR(1) autocorrelation with the
+clustered storm mask as the mechanism. The episode-level design
+(MAJOR-3) supersedes block permutation outright, which makes the
+block-length question moot for the headline; the sensitivity results
+are documented in the appendix. The $\tau_{\mathrm{int}}$ estimates
+remain descriptive (they are not used for any $p$-value) and are
+labelled as computed on the flare-included series.}
+
+\changes{Commit \texttt{de4bcfa}; artifacts
+\texttt{audit/R2b\_a\_block48\_2026-12-28.json/.md} and
+\texttt{audit/R2b\_a\_block112\_2026-12-28.json/.md}; paper appendix
+(sensitivity subsection) and Section~3.4.}
+
+\section*{Minor items}
+
+\subsection*{MINOR-1. ``103.2$\times$'' against a non-significant
+denominator}
+
+\comment{82.6/0.8 = 103.2, but the denominator is not significant
+($p = 0.078$); a ratio of a significant numerator to a non-significant
+near-zero denominator is false precision.}
+
+\response{Removed. The latitude result is now stated as ``auroral drop
+significant, low-latitude drop consistent with zero''.}
+
+\changes{Commit \texttt{0295e30}; paper Section~4.6 (EN and RU).}
+
+\subsection*{MINOR-2. ``Percentage drops remain the more stable
+metric'' is not true for 15\,m}
+
+\comment{15\,m: $-38.7\,\%$ (train) $\rightarrow -22.1\,\%$
+(Q1 2026) $\rightarrow -10.0\,\%$ (H1 2026); the extended-window ratio
+CI $[0.02, 0.98]$ excludes 1. The blanket claim is wider than the data.}
+
+\response{Qualified to the 20\,m and 40\,m bands at all 9 sites; the
+15\,m seasonal variability is now stated explicitly wherever the
+stability claim appears (Abstract, Plain Language Summary,
+Conclusions).}
+
+\changes{Commit \texttt{0295e30}; paper Abstract, Plain Language
+Summary and Conclusions.}
+
+\subsection*{MINOR-3. Ratio 1.44 ``exceeds the expected 1.35'' ---
+trivial decomposition}
+
+\comment{ratio $=$ quiet-baseline growth $\times$ held-out/training drop
+ratio $= 1.3509 \times (29.0/27.2) = 1.4377$ exactly; the ``excess'' is
+fully explained by the slightly larger held-out percentage drop, not by
+super-proportional network growth; a network-size scaling law is not
+identifiable from two periods with different storm mixes.}
+
+\response{Adopted. The ratio is now presented as the decomposition
+$1.35 \times (29.0/27.2 \approx 1.07)$, the ``exceeds expected
+scaling'' framing was removed at all seven sites where it appeared, and
+Section~4.6 states that two periods with different storm-time mixes
+cannot identify a network-size scaling law. The wide CI $[0.65, 2.33]$
+and the ``not conclusively established'' wording are retained.}
+
+\changes{Commit \texttt{7ad6861}; paper intro contribution 5,
+Figure/Table~\texttt{baseline} captions, Sections~4.6 and~5.3,
+Limitations, Conclusions.}
+
+\subsection*{MINOR-4. Section~4.7 mixes flare-free hours and
+flare-included epochs}
+
+\comment{``1.80 billion spots in 11\,827 hours; 4\,349 Kp epochs'':
+11\,827 is flare-free per band, 4\,349 is the flare-included covered
+epoch count; the analysed count is 3\,920.}
+
+\response{Corrected to ``11\,827 flare-free hours per band; 3\,920
+analysed Kp epochs of 4\,349 covered'', now consistent with the
+Table~\texttt{spatial} caption and the flare-control paragraph of the
+same section.}
+
+\changes{Commit \texttt{7ad6861}; paper Section~4.7.}
+
+\subsection*{MINOR-5. Schema, versions, DOI metadata}
+
+\comment{(a) The unified schema \texttt{detector\_type} enum lacked
+\texttt{kp}/\texttt{dst}/\texttt{f107} although the data pipeline writes
+those rows; \texttt{DETECTOR\_UNITS} lacked the same types (unit
+``unknown''). (b) \texttt{\_\_version\_\_ = 1.5.0} against
+pyproject/CHANGELOG 1.6.4. (c) One Zenodo concept DOI labelled both
+``Preprint'' and ``Code archive''. (d) No CHANGELOG entry for 1.6.5.
+(e) Two different meanings of ``residual'' (schema OLS residual vs.\
+permutation cell-mean residual).}
+
+\response{(a) The enum was completed (\texttt{kp}/\texttt{dst}/\texttt{f107}
+with units \texttt{index}/\texttt{nT}/\texttt{sfu}) and
+\texttt{DETECTOR\_UNITS} synchronised; a regression test now enforces
+set equality between the schema enum and the code. The schema
+\texttt{residual} description notes that index rows are the OLS
+confounders themselves (degenerate residual, not used by the headline
+analysis). (b) \texttt{\_\_version\_\_} 1.5.0 $\rightarrow$ 1.6.5 and
+pyproject 1.6.4 $\rightarrow$ 1.6.5; CHANGELOG \texttt{[1.6.5]}
+populated. (c) Verified via the Zenodo API that the data version DOI
+(23802881) and the code version DOI (23895056) belong to ONE record
+(concept DOI 23285958; \texttt{conceptrecid} checked); the README rows
+were rewritten accordingly and the ``Preprint'' label removed (record
+type is Software). The paper's Data/Code Availability already cited the
+version DOIs correctly and was left unchanged. (d) See (b). (e) The two
+``residual'' meanings were already separated in
+\texttt{docs/methodology.md} Section~2; the schema description now
+points there.}
+
+\changes{Commit \texttt{7ad6861}; \texttt{data/schema/unified\_schema.json},
+\texttt{crosscorr\_lib/analysis/residuals.py}
+(\texttt{DETECTOR\_UNITS}), version sync, \texttt{CHANGELOG.md},
+\texttt{README.md}; regression test
+\texttt{test\_detector\_units\_cover\_schema\_enum}.}
+
+\subsection*{MINOR-6. README overclaims}
+
+\comment{(a) The distance-based Mantel claim ($r = -0.189$,
+$p = 0.118$) is not significant. (b) ``Independent audit'' overstates
+an LLM review. (c) The Quick Start command reproduces the raw
+flare-free result, not the headline metric, which requires
+\texttt{--norm\_tx} and 50\,000 iterations.}
+
+\response{(a) Corrected to $r = -0.19$, $p = 0.12$ (n.s.). (b)
+Renamed to ``AI-assisted internal review'' with an explicit note that
+this is not a peer-review substitute. (c) The Quick Start now runs the
+headline metric (\texttt{--norm\_tx}, 50\,000 iterations).}
+
+\changes{Commit \texttt{0295e30}; \texttt{README.md}.}
+
+\subsection*{MINOR-7. Miscellaneous}
+
+\comment{(1) The NB GLM used a non-standard mixed clustering (episode
+for storm rows, month for quiet rows) --- document or replace, with a
+wild cluster bootstrap sensitivity. (2) The Dst baseline lacked a
+day-of-week term while the Kp baseline had one. (3) ``Long-path bins
+3--13\,\% of storm spots'' is actually 0.5--13\,\% (40\,m $>$10\,000\,km
+$= 0.53\,\%$). (4) \texttt{pairs.py} max-statistic normalised by $T$
+instead of the overlap (large-lag attenuation; observation and null
+consistent, $p$ valid). (5) Two surrogate docstring inaccuracies
+(cosmetic).}
+
+\response{(1) The mixed clustering is now justified in Section~3.2
+(storm epochs within one episode are serially correlated; quiet epochs
+have no episode structure and their residual correlation is
+month-level; no single cluster label covers both row types), and two
+sensitivity schemes were run: a wild cluster bootstrap (one-step
+Cameron--Gelbach--Miller, Rademacher weights on cluster score sums,
+2\,000 draws, seed 42) on the same clusters, and ISO-week clustering of
+all rows. Point estimates are identical by construction; the 95\,\%
+intervals agree across schemes and the significance zone is unchanged
+for every band and period (new appendix table). (2) The headline Dst
+numbers already use the hour $\times$ day-of-week cross-fitted shape;
+the dedicated day-of-week sensitivity (BLOCKER-2 above) shows the
+result does not hinge on the term ($\Delta$ shift $\le 0.66\,\%$,
+$p$ at the floor in both variants). (3) Corrected to 0.5--13\,\%
+(per-bin shares 0.53--13.25\,\% from
+\texttt{results/path\_distance\_analysis.json}); the appendix sentence
+about the 5000--10\,000\,km bin alone (2.96--13.25\,\%) is correct as
+is. (4) The max-statistic is now overlap-normalized ($T - |\tau|$)
+within a $|\tau| \le 0.2\,T$ lag window, with 8 regression tests;
+observation and null remain computed on the same statistic. (5) The two
+docstring inaccuracies were identified; the fix is a comment-only
+change to \texttt{crosscorr\_lib} and is pending author confirmation
+under the repository's source-change rule --- it has no behavioural
+effect.}
+
+\changes{Commit \texttt{33883b0} (items 1--3):
+\texttt{scripts/r9\_nb\_sensitivity.py},
+\texttt{scripts/r9\_dst\_dow\_sensitivity.py},
+\texttt{audit/R9\_nb\_sensitivity\_2026-12-28.json},
+\texttt{audit/R9\_dst\_dow\_2026-12-28.json}, paper Section~3.2,
+appendix \texttt{glm\_clusters} + Table~\texttt{glm\_clusters},
+Section~5.1; commit \texttt{c13c1ec} (item 4):
+\texttt{crosscorr\_lib/pairs.py} + \texttt{tests/test\_pairs\_overlap.py};
+item 5 pending.}
+
+\section*{What was NOT changed}
+
+\begin{itemize}
+\item The dataset is unchanged (Zenodo data v11); no new observations
+were added to the training or held-out periods.
+\item The primary drops ($-23.9 / -22.5 / -30.1\,\%$), the negative-
+binomial adjusted drops, the latitude gradient, the UT-window and
+SNR/distance analyses, and the manuscript structure are unchanged.
+\item No analysis was tuned to a desired answer: the null calibration,
+the injection study and the wild cluster bootstrap were all run under
+pre-declared acceptance zones and stop rules, and the two trend
+conclusions that flipped under the basis change are reported as
+measured outcomes, including the one that weakened our claims
+(15\,m).
+\end{itemize}
+
+We confirm that the revised manuscript conforms to the journal's
+formatting requirements and look forward to peer review.
+
+\vspace{1.5ex}
+Sincerely,\\
+The Authors
+
+\end{document}
