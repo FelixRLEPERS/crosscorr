@@ -40,8 +40,9 @@ of a structured internal review conducted before this resubmission.
 
 \section*{Editor summary}
 
-The November 2026 decision was a \textbf{format-only desk rejection with
-zero reviews}: the scientific content had not been evaluated. In the
+The November 2026 decision was a \textbf{desk rejection without review
+(zero reviews)}: the stated grounds were the length of the Key Points
+and the Abstract, and the scientific content had not been evaluated. In the
 intervening period we undertook a major methodological revision. Before
 resubmission we exported the complete manuscript bundle (manuscript text
 plus all committed machine-readable artifacts) and had it reviewed by an
@@ -61,9 +62,10 @@ the primary effect:
 permutation was replaced by an \textbf{episode-level permutation}
 (contiguous storm-episode plus preceding-gap units, mask geometry
 fixed). Null calibration showed the block design inflated the type-I
-error (empirical 0.072--0.089 at nominal 0.05) through the interaction of
-AR(1) autocorrelation with the clustered storm mask; the episode design
-yields a conservative empirical type-I of 0.033--0.040.
+error (empirical 0.073--0.095 across the block arms at nominal 0.05)
+through the interaction of AR(1) autocorrelation with the clustered
+storm mask; the episode design yields a conservative empirical type-I
+of 0.030--0.036.
 \item \textbf{Residualization.} In-sample cell means were replaced by a
 \textbf{leave-one-month-out cross-fitted quiet-only cell baseline}. This
 removes the residualisation-created significance flagged by the review
@@ -80,14 +82,32 @@ change flipped which bands are significant, and the manuscript states
 this explicitly rather than presenting the flattering basis.
 \end{enumerate}
 
-Three headline claims therefore changed honestly: the 15\,m trend was
-demoted to not significant, the 40\,m trend was promoted to significant,
-and the held-out 15\,m result now cites the raw ($p = 0.258$) and
-episode-level residual ($p = 1.2\times10^{-3}$) $p$-values side by side,
-with the old $8\times10^{-5}$ value explicitly labelled superseded. The
-primary drops themselves are unchanged
+Three headline claims therefore changed --- as corrections of
+basis-dependence, not as losses of the effect --- and each corrected
+claim is reported in the manuscript alongside the superseded value:
+
+\begin{itemize}
+\item \textbf{15\,m trend: lost.} On the flare-included basis it was
+significant Spearman-only ($p = 0.025$; the slope statistic never
+agreed, $p = 0.108$). On the primary basis neither statistic is
+significant (Spearman $p = 0.055$, slope $p = 0.103$), and the 15\,m
+trend is now reported as not significant.
+\item \textbf{40\,m trend: recovered.} The flare-included result was
+not significant ($p = 0.168$) on a power-limited basis; on the primary
+basis both statistics agree in being significant (slope
+$p = 5\times10^{-4}$, Spearman $p = 0.024$).
+\item \textbf{Held-out 15\,m: made honest.} The disputed in-sample
+residual $p = 8\times10^{-5}$ is explicitly labelled superseded; the
+episode-level residual $p = 1.2\times10^{-3}$ survives and is cited
+side by side with the raw $p = 0.258$, so the significance narrative no
+longer rests on residualisation alone.
+\end{itemize}
+
+The primary drops themselves are unchanged
 ($-$23.9\,/\,$-$22.5\,/\,$-$30.1\,\% for 20/40/15\,m, episode-level
-permutation $p \le 2\times10^{-5}$).
+permutation $p \le 2\times10^{-5}$), and on the primary basis the trend
+pattern is internally consistent: both trend statistics now agree in
+significance within every band.
 
 \textbf{Traceability.} Every number cited in the body text is generated
 from committed JSON artifacts through a numbers-map
@@ -251,22 +271,38 @@ preregistration with acceptance zones and a fallback rule
 \begin{itemize}
 \item \textbf{R2 (block design, in-sample residuals):} AR(1) synthetic
 nulls with real Kp labels and cell occupancy, 1000 runs $\times$ 1000
-permutations plus 500 effect injections (seed 42). Empirical type-I
-0.072--0.089 at nominal 0.05 (residual arm 0.088--0.089); KS
-uniformity fails ($p$ down to $3\times10^{-8}$). Verdict: FAIL --- the
-pre-declared fallback (cross-fitted baseline) was activated.
+permutations each, plus effect-injection runs (500 permutations each;
+seed 42). Empirical type-I 0.073--0.092 at nominal 0.05 (N2
+residual arm; 0.062--0.092 across all 12 cells including the raw
+arms); KS uniformity fails ($p$ down to $3\times10^{-8}$). Verdict:
+FAIL --- the pre-declared fallback (cross-fitted baseline) was
+activated.
 \item \textbf{Diagnosis:} longer blocks do not repair the design
-(blocks 48/112 epochs: type-I 0.087/0.077 on the AR(1)-real arm), so
-the problem is the permutation \emph{unit}, not the block length (see
-MAJOR-4).
+(blocks 48/112 epochs: type-I 0.087/0.077 on the 15\,m AR(1)-real
+diagnostic arm), so the problem is the permutation \emph{unit}, not
+the block length (see MAJOR-4).
 \item \textbf{R2b-i-b (episode-level permutation + cross-fitted
-quiet-only baseline):} a 2$\times$2 attribution
-({in-sample, cross-fitted} $\times$ {block, episode}) shows (i) the
-episode design fixes the type-I error: empirical 0.033--0.040 at
-$\alpha = 0.05$ (conservative; the paper cites 3.1--3.6\,\%), and
-(ii) cross-fitting fixes attenuation and coverage: synthetic injection
-attenuation 0.92--1.01 vs.\ 0.71--0.80 under in-sample
-residualisation.
+quiet-only baseline):} the pre-declared 2$\times$2 attribution matrix
+(block vs.\ episode $\times$ in-sample vs.\ cross-fitted;
+\texttt{audit/R2B\_B\_EPISODE\_2026-12-28.md}) isolates two distinct
+fixes:
+(i) \emph{the episode-level permutation fixes the type-I error
+independently of the residualizer} --- type-I drops from 0.073--0.095
+(block arms) to 0.030--0.036 (in-sample arm 0.030--0.033; cross-fitted
+arm 0.031--0.036) at $\alpha = 0.05$, demonstrating that the
+permutation design, not the residualizer, was the source of the
+type-I inflation under AR(1) $\times$ clustered storm mask; the
+conservative rate cited in the paper (3.1--3.6\,\%) is the
+cross-fitted+episode arm.
+(ii) \emph{the cross-fitted baseline fixes attenuation and coverage,
+independently of the permutation design} --- within the episode design,
+synthetic injection attenuation 0.92--1.01 (cross-fitted) vs.\
+0.73--0.79 (in-sample), and CI coverage 0.89--0.91 vs.\ 0.56--0.70.
+The episode arms carry a FAIL verdict on the KS-uniformity gate in
+the \emph{conservative} direction (the reported $p$-values
+stochastically dominate the uniform distribution, so reported
+significance is stronger, never weaker); this is disclosed, not
+waived.
 \item \textbf{Injection on real data:} the cross-fitted-adjusted drop
 equals the raw drop (cf-adj $\approx$ raw) --- attenuation did not
 materialise on the real data. This is reported as a measured result,
@@ -299,7 +335,8 @@ towards \emph{smaller} blocks. Sensitivity towards larger blocks
 inter-block tails, was missing.}
 
 \response{Run (R2b-i-a): blocks of 48 and 112 epochs leave the
-type-I error above nominal (0.087 and 0.077 on the AR(1)-real arm) ---
+type-I error above nominal (0.087 and 0.077 on the 15\,m AR(1)-real
+diagnostic arm) ---
 lengthening blocks alone does not restore exchangeability. The
 diagnosis identified the interaction of AR(1) autocorrelation with the
 clustered storm mask as the mechanism. The episode-level design
@@ -459,10 +496,12 @@ about the 5000--10\,000\,km bin alone (2.96--13.25\,\%) is correct as
 is. (4) The max-statistic is now overlap-normalized ($T - |\tau|$)
 within a $|\tau| \le 0.2\,T$ lag window, with 8 regression tests;
 observation and null remain computed on the same statistic. (5) The two
-docstring inaccuracies were identified; the fix is a comment-only
-change to \texttt{crosscorr\_lib} and is pending author confirmation
-under the repository's source-change rule --- it has no behavioural
-effect.}
+docstring inaccuracies were fixed in commit \texttt{6591cbe}
+(comment-only change to \texttt{crosscorr\_lib}: the Fisher-default
+statement now matches the signature, and the phase-surrogate
+docstring now states that fixing the DC phase preserves the
+original constant mean; no behavioural effect, surrogate test suite
+passes).}
 
 \changes{Commit \texttt{33883b0} (items 1--3):
 \texttt{scripts/r9\_nb\_sensitivity.py},
@@ -472,13 +511,17 @@ effect.}
 appendix \texttt{glm\_clusters} + Table~\texttt{glm\_clusters},
 Section~5.1; commit \texttt{c13c1ec} (item 4):
 \texttt{crosscorr\_lib/pairs.py} + \texttt{tests/test\_pairs\_overlap.py};
-item 5 pending.}
+commit \texttt{6591cbe} (item 5, docstrings).}
 
 \section*{What was NOT changed}
 
 \begin{itemize}
 \item The dataset is unchanged (Zenodo data v11); no new observations
-were added to the training or held-out periods.
+were added to the training or held-out periods. The analysis sample is
+unchanged: 3\,920 matched $Kp$ epochs (169 storm, 2\,738 quiet,
+flare-free) for the primary permutation test, and the flare-included
+NB GLM set (198 storm, 3\,035 quiet epochs); no epoch was added to or
+removed from any comparison.
 \item The primary drops ($-23.9 / -22.5 / -30.1\,\%$), the negative-
 binomial adjusted drops, the latitude gradient, the UT-window and
 SNR/distance analyses, and the manuscript structure are unchanged.
