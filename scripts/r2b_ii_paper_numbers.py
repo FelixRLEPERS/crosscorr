@@ -103,11 +103,23 @@ def _parse_n_tx(meta_str: object) -> float:
         return float("nan")
 
 
-def load_paper_basis(unified_path: Path) -> tuple[pd.DataFrame, dict]:
+def flare_hours_index(full: pd.DataFrame) -> pd.DatetimeIndex:
+    """GOES XRS 1-8A hourly-max hours >= FLARE_THRESHOLD (paper 1 exclusion)."""
+    goes = full[full["detector_type"] == "goes_xray"][["timestamp_utc", "value"]].copy()
+    goes["hour"] = goes["timestamp_utc"].dt.floor("1h")
+    goes_h = goes.groupby("hour")["value"].max().reset_index()
+    goes_h.columns = ["hour", "flux_long"]
+    return pd.DatetimeIndex(goes_h.loc[goes_h["flux_long"] >= FLARE_THRESHOLD, "hour"])
+
+
+def load_paper_basis(unified_path: Path) -> tuple[pd.DataFrame, pd.DatetimeIndex, dict]:
     """Training window, flare-filtered, norm-tx normalised (paper 1 basis).
 
     Mirrors scripts/perm_test_18mo_3band.py with --norm-tx (the run behind
-    the headline -23.9/-22.5/-30.1 % numbers).
+    the headline -23.9/-22.5/-30.1 % numbers). Returns (kp_h, flare_hours,
+    flare_info); the flare hours must ALSO be applied per band in band_frame
+    (BUG FIX 2026-12-28: the first R2b-ii run forgot them there and silently
+    used the unfiltered basis N=4349/storm=198 instead of N=3920/storm=169).
     """
     df = pd.read_parquet(unified_path)
     full = df[(df["timestamp_utc"] >= WINDOW_START) & (df["timestamp_utc"] < WINDOW_END)]
@@ -115,11 +127,7 @@ def load_paper_basis(unified_path: Path) -> tuple[pd.DataFrame, dict]:
     wspr["band"] = wspr["detector_id"].astype(str).str.replace("wspr_hourly_", "")
     wspr["hour"] = wspr["timestamp_utc"].dt.floor("1h")
 
-    goes = full[full["detector_type"] == "goes_xray"][["timestamp_utc", "value"]].copy()
-    goes["hour"] = goes["timestamp_utc"].dt.floor("1h")
-    goes_h = goes.groupby("hour")["value"].max().reset_index()
-    goes_h.columns = ["hour", "flux_long"]
-    flare_hours = pd.DatetimeIndex(goes_h.loc[goes_h["flux_long"] >= FLARE_THRESHOLD, "hour"])
+    flare_hours = flare_hours_index(full)
     n_before = wspr["hour"].nunique()
     wspr = wspr[~wspr["hour"].isin(flare_hours)]
     flare_info = {
@@ -137,14 +145,23 @@ def load_paper_basis(unified_path: Path) -> tuple[pd.DataFrame, dict]:
     kp.columns = ["timestamp_utc", "kp"]
     kp["hour"] = kp["timestamp_utc"].dt.floor("1h")
     kp_h = kp.groupby("hour")["kp"].mean().reset_index()
-    return kp_h, flare_info
+    return kp_h, flare_hours, flare_info
 
 
-def band_frame(kp_h: pd.DataFrame, full: pd.DataFrame, band: str, norm_tx: bool) -> pd.DataFrame:
-    """Per-band merged frame on the paper basis (norm-tx value + hourly Kp)."""
+def band_frame(
+    kp_h: pd.DataFrame,
+    full: pd.DataFrame,
+    band: str,
+    flare_hours: pd.DatetimeIndex,
+    norm_tx: bool = True,
+) -> pd.DataFrame:
+    """Per-band merged frame on the paper basis (flare-filtered, norm-tx value
+    + hourly Kp). The flare exclusion MUST be applied here too (see the
+    BUG FIX note in load_paper_basis)."""
     wspr = full[full["detector_type"] == "wspr_hourly"].copy()
     wspr["band"] = wspr["detector_id"].astype(str).str.replace("wspr_hourly_", "")
     wspr["hour"] = wspr["timestamp_utc"].dt.floor("1h")
+    wspr = wspr[~wspr["hour"].isin(flare_hours)]
     if norm_tx:
         n_tx = wspr["meta"].apply(_parse_n_tx)
         wspr = wspr.assign(value=wspr["value"] / n_tx)
@@ -201,10 +218,10 @@ def crossfit_resid(m: pd.DataFrame, quiet: np.ndarray) -> np.ndarray:
     )
 
 
-def run_primary(kp_h, full, flare_info, n_perm, n_boot, seed) -> dict:
+def run_primary(kp_h, full, flare_hours, n_perm, n_boot, seed) -> dict:
     out = {}
     for band in BANDS:
-        m = band_frame(kp_h, full, band, norm_tx=True)
+        m = band_frame(kp_h, full, band, flare_hours)
         v = m["value"].to_numpy(float)
         storm = (m["kp"] >= KP_STORM).to_numpy()
         quiet = (m["kp"] < KP_QUIET).to_numpy()
@@ -232,10 +249,10 @@ def run_primary(kp_h, full, flare_info, n_perm, n_boot, seed) -> dict:
     return out
 
 
-def run_pairwise(kp_h, full, n_perm, seed) -> dict:
+def run_pairwise(kp_h, full, flare_hours, n_perm, seed) -> dict:
     out = {}
     for band in BANDS:
-        m = band_frame(kp_h, full, band, norm_tx=True)
+        m = band_frame(kp_h, full, band, flare_hours)
         resid = crossfit_resid(m, (m["kp"] < KP_QUIET).to_numpy())
         storm = (m["kp"] >= KP_STORM).to_numpy()
         units = episode_units(storm)
@@ -429,12 +446,12 @@ def main() -> None:
 
     df = pd.read_parquet(args.unified)
     full = df[(df["timestamp_utc"] >= WINDOW_START) & (df["timestamp_utc"] < WINDOW_END)]
-    kp_h, flare_info = load_paper_basis(args.unified)
+    kp_h, flare_hours, flare_info = load_paper_basis(args.unified)
 
     print("[1/5] primary (paper basis: flare-filtered, norm-tx, crossfit+episode)...")
-    primary = run_primary(kp_h, full, flare_info, args.n_perm, args.n_boot, args.seed)
+    primary = run_primary(kp_h, full, flare_hours, args.n_perm, args.n_boot, args.seed)
     print("[2/5] pairwise (9 tests)...")
-    pairwise = run_pairwise(kp_h, full, args.n_perm, args.seed)
+    pairwise = run_pairwise(kp_h, full, flare_hours, args.n_perm, args.seed)
     print("[3/5] trend (round3 basis, method-only change)...")
     trend = run_trend(full, args.n_perm_trend, args.seed)
     print("[4/5] Dst (original construction, crossfit+episode)...")

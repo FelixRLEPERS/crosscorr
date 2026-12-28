@@ -104,6 +104,10 @@ def test_r2b_ii_e2e_smoke(tmp_path):
         pk = r["primary_kp"][b]
         assert "p_value" in pk and "delta_resid_crossfit" in pk
         assert "drop_pct_raw" in pk and "drop_pct_crossfit_adj" in pk
+        # Paper-basis anchor (BUG FIX 2026-12-28): flare-filtered norm-tx run
+        # has N=3920, storm=169, quiet=2738 (perm_test_18mo_3band_norm_tx.json).
+        # An unfiltered basis would silently give N=4349, storm=198.
+        assert pk["N"] == 3920 and pk["N_storm"] == 169 and pk["N_quiet"] == 2738, b
         assert b in r["pairwise"] and len(r["pairwise"][b]) == 3
         assert "slope_spots_per_bin" in r["trend"][b]
         assert "p_value" in r["dst"][b]
