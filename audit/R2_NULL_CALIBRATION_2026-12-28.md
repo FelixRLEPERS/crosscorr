@@ -152,3 +152,31 @@ construction) is the pre-declared remedy rather than a post-hoc fix.
 3. R4 deferred until R2b complete.
 4. No Methods paragraph is added for this run (the draft-paragraph slot
    is intentionally left empty: the PASS-branch text does not apply).
+
+## Correction note (appended 2026-12-28, post-R2b; report body NOT rewritten)
+
+Harness bug found while preparing R2b: `block_bootstrap_ci` in
+`scripts/r2_null_calibration.py` resampled data blocks but kept the
+storm/quiet masks at fixed positions, so the bootstrap distribution of the
+storm-quiet difference was centered at ~0 by construction and the CI never
+covered the true effect. **The CI coverage 0.00 reported in this document is
+a harness artifact, not a pipeline property.** Fixed in commit `ed9b7dd`
+(joint (value, mask) block resampling, mirroring
+`scripts/round3_effect_sizes.py::block_bootstrap_loss` and
+`scripts/abs_loss_ratio_ci.py`; regression test
+`test_block_bootstrap_ci_centered_on_observed`). The paper CIs were never
+affected - they always resampled values and masks jointly.
+
+Determinism verified: R2 in-sample re-run with the fixed CI (same seed 42,
+same params) reproduces every reported number bit-identically: type-I
+0.092/0.081/0.073, KS p 4.19e-05/1.47e-07/0.1379, power 0.68/0.96/1.00,
+attenuation 0.705/0.803/0.786. Only ci_lo/ci_hi change.
+
+Corrected coverage (in-sample, fixed CI): 0.79 / 0.79 / 0.63 (15m/20m/40m)
+- below nominal 0.95, consistent with the measured attenuation 0.70-0.80,
+but far from the buggy 0.00.
+
+The FAIL verdict and the fallback activation (rule 2) are UNCHANGED: they
+are driven by type-I inflation and KS non-uniformity, which come from the
+permutation test - a correctly-centered null by design and untouched by the
+CI fix.
