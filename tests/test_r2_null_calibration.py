@@ -184,6 +184,41 @@ def test_block_bootstrap_ci_centered_on_observed():
     assert abs(mid) > 2.0
 
 
+def test_episode_units_and_perm_p():
+    """R2b-i-b: episode-level permutation (gap+episode units, fixed mask).
+
+    Uses realistic episode geometry (~28 gap+episode units, storm density
+    ~15%): with only 2 units the truncate/pad shuffle is degenerate (slot
+    contents leak across slots), so a small synthetic is not meaningful.
+    """
+    import numpy as np
+
+    from scripts.r2_null_calibration import episode_perm_p, episode_units
+
+    rng = np.random.default_rng(11)
+    T = 1500
+    storm = np.zeros(T, bool)
+    i = 0
+    while i < T - 20:
+        i += int(rng.integers(20, 61))  # gap
+        if i >= T:
+            break
+        e = int(rng.integers(2, 15))
+        storm[i : i + e] = True
+        i += e
+    quiet = np.zeros(T, bool)
+    quiet[(~storm) & (rng.random(T) < 0.5)] = True
+    units = episode_units(storm)
+    assert len(units) >= 20
+    assert storm.sum() >= 100 and quiet.sum() >= 300
+
+    y = rng.standard_normal(T)
+    y_inj = y - 3.0 * storm
+    p, obs = episode_perm_p(y_inj, storm, quiet, units, n_perm=300, rng=np.random.default_rng(7))
+    assert obs < -2.0  # observed storm-quiet difference recovered
+    assert p <= 0.05  # strong effect -> small p
+
+
 def test_cell_residualize_zero_cell_means():
     import numpy as np
 

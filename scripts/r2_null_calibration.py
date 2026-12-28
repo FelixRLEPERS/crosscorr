@@ -45,7 +45,12 @@ R2b (docs/R2B_PREREG.md, after the R2 FAIL activated fallback rule 2):
         --inj-pcts "15m=0.4205,20m=0.3386,40m=0.2771" --diagnostics
         --prereg-ref docs/R2B_PREREG.md
         --out audit/R2b_null_calibration_2026-12-28.json
-Defaults unchanged (insample + INJ_PCT), so the R2 artifact remains
+R2b-i-b (episode-level permutation, escalation step after blocks 24/48/112):
+    python scripts/r2_null_calibration.py --residualizer crossfit
+        --perm-design episode --inj-pcts "15m=0.4205,20m=0.3386,40m=0.2771"
+        --prereg-ref docs/R2B_PREREG.md
+        --out audit/R2b_b_episode_2026-12-28.json
+Defaults unchanged (insample + INJ_PCT + block), so the R2 artifact remains
 reproducible with the committed defaults.
 """
 
@@ -209,6 +214,78 @@ def block_perm_p(
     return (1 + cnt) / (1 + n_perm), float(obs)
 
 
+def episode_units(storm: np.ndarray) -> list[tuple[int, int]]:
+    """(gap_start, episode_end) units: each storm episode plus its preceding gap.
+
+    R2b-i-b (docs/R2B_PREREG.md): the shuffle atom is the contiguous
+    gap+episode group, not a fixed 24-epoch block. The trailing gap after
+    the last episode is not a unit and stays in place.
+    """
+    T = len(storm)
+    starts = [i for i in range(T) if storm[i] and (i == 0 or not storm[i - 1])]
+    units: list[tuple[int, int]] = []
+    prev = -1
+    for s in starts:
+        e = s
+        while e + 1 < T and storm[e + 1]:
+            e += 1
+        units.append((prev + 1, e))
+        prev = e
+    return units
+
+
+def _episode_permute(
+    y: np.ndarray, units: list[tuple[int, int]], rng: np.random.Generator
+) -> np.ndarray:
+    """Move unit contents among unit slots (mask geometry fixed).
+
+    Contents are truncated or tile-padded to the slot length; slot lengths
+    (hence the storm/quiet mask) are unchanged, so the storm/quiet epoch
+    counts are identical in obs and null.
+    """
+    y_out = y.copy()
+    perm = rng.permutation(len(units))
+    for slot_i, src_i in enumerate(perm):
+        lo_s, hi_s = units[slot_i]
+        lo_d, hi_d = units[src_i]
+        L = hi_s - lo_s + 1
+        src = y[lo_d : hi_d + 1]
+        if len(src) >= L:
+            y_out[lo_s : hi_s + 1] = src[:L]
+        else:
+            reps = -(-L // len(src))  # ceil division
+            y_out[lo_s : hi_s + 1] = np.tile(src, reps)[:L]
+    return y_out
+
+
+def episode_perm_p(
+    y: np.ndarray,
+    storm: np.ndarray,
+    quiet: np.ndarray,
+    units: list[tuple[int, int]],
+    n_perm: int,
+    rng: np.random.Generator,
+) -> tuple[float, float]:
+    """Episode-level permutation add-one p and observed stat (storm-quiet diff).
+
+    R2b-i-b structural fix: shuffling whole gap+episode groups keeps the
+    within-episode clustering AND the episode-length distribution in BOTH
+    obs and null, unlike fixed-block shuffling - which preserved clustering
+    but mismatched the null's effective-n to the observed clustered stat
+    (type-I 0.077-0.096 for blocks 24/48/112, all FAIL). Full series used
+    (no block trimming): the unit geometry already defines the shuffle.
+    """
+    if not units or storm.sum() == 0 or quiet.sum() == 0:
+        return 1.0, float("nan")
+    obs = y[storm].mean() - y[quiet].mean()
+    cnt = 0
+    for _ in range(n_perm):
+        yp = _episode_permute(y, units, rng)
+        if abs(yp[storm].mean() - yp[quiet].mean()) >= abs(obs):
+            cnt += 1
+    return (1 + cnt) / (1 + n_perm), float(obs)
+
+
 def block_bootstrap_ci(
     y_resid: np.ndarray,
     storm: np.ndarray,
@@ -274,12 +351,19 @@ def residualize_y(
 
 
 def null_run(
-    r: int, seed_base: int, data: dict, block: int, n_perm: int, residualizer: str = "insample"
+    r: int,
+    seed_base: int,
+    data: dict,
+    block: int,
+    n_perm: int,
+    residualizer: str = "insample",
+    perm_design: str = "block",
 ) -> dict:
     """One null run: N1+N2 x 3 bands, residual and raw p."""
     rng = np.random.default_rng(seed_base + r)
     cells, n_cells = data["cells"], data["n_cells"]
     storm, quiet = data["storm"], data["quiet"]
+    units = episode_units(storm) if perm_design == "episode" else None
     out = {"run": r}
     for level in ("N1", "N2"):
         for band in BANDS:
@@ -290,10 +374,26 @@ def null_run(
                 y = mu_boot[cells] + eps
             else:
                 y = eps
-            p_resid, d_resid = block_perm_p(
-                residualize_y(y, data, storm, quiet, residualizer), storm, quiet, block, n_perm, rng
-            )
-            p_raw, d_raw = block_perm_p(y, storm, quiet, block, n_perm, rng)
+            if perm_design == "episode":
+                p_resid, d_resid = episode_perm_p(
+                    residualize_y(y, data, storm, quiet, residualizer),
+                    storm,
+                    quiet,
+                    units,
+                    n_perm,
+                    rng,
+                )
+                p_raw, d_raw = episode_perm_p(y, storm, quiet, units, n_perm, rng)
+            else:
+                p_resid, d_resid = block_perm_p(
+                    residualize_y(y, data, storm, quiet, residualizer),
+                    storm,
+                    quiet,
+                    block,
+                    n_perm,
+                    rng,
+                )
+                p_raw, d_raw = block_perm_p(y, storm, quiet, block, n_perm, rng)
             out[f"{level}_{band}"] = {
                 "p_resid": p_resid,
                 "delta_resid": d_resid,
@@ -312,11 +412,13 @@ def inj_run(
     n_boot: int,
     residualizer: str = "insample",
     inj_pcts: dict[str, float] | None = None,
+    perm_design: str = "block",
 ) -> dict:
     """One injection run on the N2 (realistic) null; per-band metrics."""
     rng = np.random.default_rng(seed_base + INJ_SEED_OFFSET + r)
     cells, n_cells = data["cells"], data["n_cells"]
     storm, quiet = data["storm"], data["quiet"]
+    units = episode_units(storm) if perm_design == "episode" else None
     pcts = inj_pcts if inj_pcts is not None else INJ_PCT
     out = {"run": r}
     for band in BANDS:
@@ -327,7 +429,10 @@ def inj_run(
         delta_true = -pcts[band] * bd["mu_data"]  # signed drop during storms
         y_inj = y + delta_true * storm.astype(float)
         y_resid = residualize_y(y_inj, data, storm, quiet, residualizer)
-        p_inj, d_hat = block_perm_p(y_resid, storm, quiet, block, n_perm, rng)
+        if perm_design == "episode":
+            p_inj, d_hat = episode_perm_p(y_resid, storm, quiet, units, n_perm, rng)
+        else:
+            p_inj, d_hat = block_perm_p(y_resid, storm, quiet, block, n_perm, rng)
         lo, hi = block_bootstrap_ci(y_resid, storm, quiet, block, n_boot, rng)
         out[band] = {
             "p_inj": p_inj,
@@ -348,6 +453,7 @@ def diagnostics(
     n_runs: int = 300,
     n_perm: int = 300,
     band: str = "15m",
+    perm_design: str = "block",
 ) -> dict:
     """A/B/C/D isolation (R2 stopping-rule carry-over, docs/R2B_PREREG.md).
 
@@ -377,13 +483,17 @@ def diagnostics(
     }
     out: dict[str, dict] = {}
     for name, (gen, storm, quiet, do_resid) in variants.items():
+        units = episode_units(storm) if perm_design == "episode" else None
         ps = []
         for r in range(n_runs):
             rng = np.random.default_rng(seed_base + r)
             y = gen(rng)
             if do_resid:
                 y = residualize_y(y, data, storm, quiet, residualizer)
-            p, _ = block_perm_p(y, storm, quiet, block, n_perm, rng)
+            if perm_design == "episode":
+                p, _ = episode_perm_p(y, storm, quiet, units, n_perm, rng)
+            else:
+                p, _ = block_perm_p(y, storm, quiet, block, n_perm, rng)
             ps.append(p)
         ps_arr = np.asarray(ps)
         out[name] = {
@@ -533,9 +643,18 @@ def aggregate(
     type_i_max = max(bands_out["N2"][b]["residual"]["type_I_a05"] for b in BANDS)
     if meta.get("residualizer") == "crossfit":
         # R2b: crossfit IS the fallback; on FAIL the prereg escalation ladder
-        # fires (docs/R2B_PREREG.md): R2b-i-a longer blocks first.
+        # fires mechanically (docs/R2B_PREREG.md): blocks -> episode -> GLM.
         fallback = None
-        escalation = "R2b-i-a (crossfit + longer blocks 48/112)" if verdict == "FAIL" else None
+        design = meta.get("perm_design", "block")
+        block_sz = meta.get("block_size_epochs", 24)
+        if verdict != "FAIL":
+            escalation = None
+        elif design == "block" and block_sz <= 24:
+            escalation = "R2b-i-a (crossfit + longer blocks 48/112)"
+        elif design == "block":
+            escalation = "R2b-i-b (episode-level permutation)"
+        else:
+            escalation = "R2b-i-c (NB GLM as primary)"
     else:
         fallback = "cross_fitted_cell_baseline" if type_i_max > 0.07 else None
         escalation = None
@@ -601,6 +720,7 @@ def write_report(path: Path, result: dict, null_results: list[dict]) -> None:
         f"occupancy={meta['occupancy_mean']:.2f}",
         "",
         f"Residualizer: **{meta.get('residualizer', 'insample')}** | "
+        f"perm design: **{meta.get('perm_design', 'block')}** | "
         f"prereg: {meta.get('prereg_ref', 'docs/R2_PREREG.md')} (declared before the run)",
         "",
         "## Null metrics (N2 realistic; N1 in JSON)",
@@ -719,6 +839,14 @@ def main() -> None:
         "default: INJ_PCT (in-sample headline)",
     )
     ap.add_argument(
+        "--perm-design",
+        choices=("block", "episode"),
+        default="block",
+        help="block: fixed-size block permutation (R2/R2b-i/-a); episode: shuffle "
+        "whole gap+episode groups (R2b-i-b, docs/R2B_PREREG.md). Block size "
+        "still governs the bootstrap CI in both designs.",
+    )
+    ap.add_argument(
         "--diagnostics",
         action="store_true",
         help="run the A/B/C/D isolation (300x300, band 15m) with the selected residualizer",
@@ -765,6 +893,7 @@ def main() -> None:
         "quiet_mask": "(Kp < 3) & (Dst > -20)",
         "n_dst_missing_epochs": data["n_dst_missing"],
         "residualizer": args.residualizer,
+        "perm_design": args.perm_design,
         "inj_pcts": {b: inj_pcts[b] for b in BANDS},
         "prereg_ref": args.prereg_ref,
     }
@@ -772,7 +901,15 @@ def main() -> None:
     from joblib import Parallel, delayed
 
     null_results = Parallel(n_jobs=args.n_jobs)(
-        delayed(null_run)(r, args.seed_base, data, args.block_size, args.n_perm, args.residualizer)
+        delayed(null_run)(
+            r,
+            args.seed_base,
+            data,
+            args.block_size,
+            args.n_perm,
+            args.residualizer,
+            args.perm_design,
+        )
         for r in range(args.n_null_runs)
     )
     inj_results = Parallel(n_jobs=args.n_jobs)(
@@ -785,12 +922,15 @@ def main() -> None:
             args.n_boot_inj,
             args.residualizer,
             inj_pcts,
+            args.perm_design,
         )
         for r in range(args.n_inj_runs)
     )
     diag_results = None
     if args.diagnostics:
-        diag_results = diagnostics(args.seed_base, data, args.block_size, args.residualizer)
+        diag_results = diagnostics(
+            args.seed_base, data, args.block_size, args.residualizer, perm_design=args.perm_design
+        )
 
     result = aggregate(null_results, inj_results, meta, diag_results)
     payload = json.dumps(result, indent=2, ensure_ascii=True) + "\n"
