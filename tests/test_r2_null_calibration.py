@@ -1,0 +1,125 @@
+"""R2 smoke tests (audit 2026-12-28 MAJOR-3): scripts/r2_null_calibration.py.
+
+Полный прогон 1000x1000 — артефакт (audit/R2_null_calibration_2026-12-28.json),
+не в CI. Здесь: детерминизм, schema, диапазоны метрик; e2e smoke со skipif,
+когда unified.parquet отсутствует (CI).
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from scripts.r2_null_calibration import ROOT, ar1, block_perm_p, cell_residualize
+
+UNIFIED = ROOT / "data" / "processed" / "unified.parquet"
+TAU = ROOT / "results" / "ess_tau_int.json"
+
+requires_data = pytest.mark.skipif(
+    not (UNIFIED.exists() and TAU.exists()),
+    reason="unified.parquet / ess_tau_int.json absent (CI)",
+)
+
+
+def _run_cli(tmp_path: Path, out_name: str, extra: list[str]) -> dict:
+    out = tmp_path / out_name
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "r2_null_calibration.py"),
+            "--n-null-runs",
+            "20",
+            "--n-perm",
+            "100",
+            "--n-inj-runs",
+            "5",
+            "--n-perm-inj",
+            "50",
+            "--n-boot-inj",
+            "50",
+            "--n-jobs",
+            "2",
+            "--dry-run",
+            "--out",
+            str(out),
+            *extra,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(out.read_text(encoding="ascii"))
+
+
+@requires_data
+def test_deterministic_same_seed(tmp_path: Path):
+    a = _run_cli(tmp_path, "det_a.json", ["--seed-base", "42"])
+    b = _run_cli(tmp_path, "det_b.json", ["--seed-base", "42"])
+    # meta.generated отличается по времени — сравниваем всё, кроме него
+    a["_meta"].pop("generated")
+    b["_meta"].pop("generated")
+    assert a == b
+
+
+@requires_data
+def test_schema_and_ranges(tmp_path: Path):
+    r = _run_cli(tmp_path, "schema.json", ["--seed-base", "42"])
+    assert r["verdict"] in ("PASS", "PROVISIONAL", "FAIL")
+    assert r["prereg_fallback_rule_ref"] == "docs/R2_PREREG.md"
+    assert r["fallback_activated"] in (None, "cross_fitted_cell_baseline")
+    meta = r["_meta"]
+    for key in ("seed_base", "n_null_runs", "n_perm_per_run", "n_inj_runs", "n_perm_inj"):
+        assert isinstance(meta[key], int)
+    for level in ("N1", "N2"):
+        for band in ("15m", "20m", "40m"):
+            m = r["null_metrics"][level][band]
+            for variant in ("residual", "raw"):
+                assert 0.0 <= m[variant]["type_I_a05"] <= 1.0
+                assert 0.0 <= m[variant]["type_I_a10"] <= 1.0
+                assert 0.0 <= m[variant]["ks_p"] <= 1.0
+                assert len(m[variant]["q"]) == 7
+    for band in ("15m", "20m", "40m"):
+        i = r["injection"][band]
+        assert 0.0 <= i["power_a05"] <= 1.0
+        assert 0.0 <= i["ci_coverage"] <= 1.0
+        assert i["p_median"] >= 0.0
+
+
+def test_ar1_marginal_std():
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    eps = ar1(rng, 20000, 0.9, 2.0)
+    assert abs(float(np.std(eps)) - 2.0) < 0.1
+
+
+def test_block_perm_p_bounds_and_q0():
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    y = rng.standard_normal(480)
+    storm = np.zeros(480, bool)
+    storm[:96] = True
+    quiet = np.zeros(480, bool)
+    quiet[240:336] = True
+    p, obs = block_perm_p(y, storm, quiet, block=24, n_perm=200, rng=rng)
+    assert 0.0 < p <= 1.0
+    # Q0-fix: obs на trimmed-префиксе (480 = 20*24, без хвоста — то же значение)
+    assert np.isfinite(obs)
+    # пустой storm -> p=1.0
+    p_empty, _ = block_perm_p(y, np.zeros(480, bool), quiet, 24, 50, rng)
+    assert p_empty == 1.0
+
+
+def test_cell_residualize_zero_cell_means():
+    import numpy as np
+
+    rng = np.random.default_rng(2)
+    y = rng.standard_normal(300)
+    cells = np.arange(300) % 10
+    resid = cell_residualize(y, cells, 10)
+    means = [resid[cells == c].mean() for c in range(10)]
+    assert np.allclose(means, 0.0, atol=1e-12)
