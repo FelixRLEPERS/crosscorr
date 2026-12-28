@@ -239,6 +239,8 @@ def _episode_permute(
 ) -> np.ndarray:
     """Move unit contents among unit slots (mask geometry fixed).
 
+    Reference implementation (explicit truncate/pad loop); the production
+    path in episode_perm_p uses the equivalent vectorized _episode_perm_tables.
     Contents are truncated or tile-padded to the slot length; slot lengths
     (hence the storm/quiet mask) are unchanged, so the storm/quiet epoch
     counts are identical in obs and null.
@@ -258,6 +260,36 @@ def _episode_permute(
     return y_out
 
 
+def _episode_perm_tables(
+    y: np.ndarray, storm: np.ndarray, quiet: np.ndarray, units: list[tuple[int, int]]
+) -> tuple[np.ndarray, np.ndarray, float, float, int, int]:
+    """Per-(slot, source-unit) storm/quiet value sums for vectorized shuffling.
+
+    Slot s fed by source unit u receives y[u][off mod L_u] at in-slot offset
+    off: truncation when L_u >= L_s (off < L_s <= L_u, so mod is identity) and
+    tile-padding when L_u < L_s - one mod rule covers both, matching
+    _episode_permute exactly. Returns (Ts, Tq, fix_st, fix_qt, n_st, n_qt);
+    fix_* carry the FIXED trailing-gap contributions (positions after the last
+    episode are not units and never move), n_st/n_qt the fixed mask counts.
+    """
+    n_u = len(units)
+    Ts = np.empty((n_u, n_u))
+    Tq = np.empty((n_u, n_u))
+    for s, (lo_s, hi_s) in enumerate(units):
+        offs = np.arange(hi_s - lo_s + 1)
+        s_off = offs[storm[lo_s : hi_s + 1]]
+        q_off = offs[quiet[lo_s : hi_s + 1]]
+        for u, (lo_u, hi_u) in enumerate(units):
+            L_u = hi_u - lo_u + 1
+            su = y[lo_u : hi_u + 1]
+            Ts[s, u] = su[s_off % L_u].sum() if s_off.size else 0.0
+            Tq[s, u] = su[q_off % L_u].sum() if q_off.size else 0.0
+    trail = slice(units[-1][1] + 1, len(y))
+    fix_st = float(y[trail][storm[trail]].sum())
+    fix_qt = float(y[trail][quiet[trail]].sum())
+    return Ts, Tq, fix_st, fix_qt, int(storm.sum()), int(quiet.sum())
+
+
 def episode_perm_p(
     y: np.ndarray,
     storm: np.ndarray,
@@ -274,14 +306,22 @@ def episode_perm_p(
     but mismatched the null's effective-n to the observed clustered stat
     (type-I 0.077-0.096 for blocks 24/48/112, all FAIL). Full series used
     (no block trimming): the unit geometry already defines the shuffle.
+
+    Vectorized via _episode_perm_tables: one rng.permutation(n_units) per
+    iteration (same RNG consumption as the _episode_permute reference) plus
+    two (slot x source) table gathers - the explicit per-slot copy loop was
+    ~40x too slow for 1000x1000 runs (SIGTERM at the 600 s harness cap).
     """
     if not units or storm.sum() == 0 or quiet.sum() == 0:
         return 1.0, float("nan")
     obs = y[storm].mean() - y[quiet].mean()
+    Ts, Tq, fix_st, fix_qt, n_st, n_qt = _episode_perm_tables(y, storm, quiet, units)
+    cols = np.arange(len(units))
     cnt = 0
     for _ in range(n_perm):
-        yp = _episode_permute(y, units, rng)
-        if abs(yp[storm].mean() - yp[quiet].mean()) >= abs(obs):
+        perm = rng.permutation(len(units))
+        d = (Ts[cols, perm].sum() + fix_st) / n_st - (Tq[cols, perm].sum() + fix_qt) / n_qt
+        if abs(d) >= abs(obs):
             cnt += 1
     return (1 + cnt) / (1 + n_perm), float(obs)
 

@@ -219,6 +219,48 @@ def test_episode_units_and_perm_p():
     assert p <= 0.05  # strong effect -> small p
 
 
+def test_episode_perm_p_matches_loop_reference():
+    """Vectorized table path == explicit _episode_permute loop, same seed.
+
+    Both consume one rng.permutation(n_units) per iteration, so with equal
+    seeds the p-values must be bit-identical (guards the vectorization in
+    _episode_perm_tables against semantics drift).
+    """
+    import numpy as np
+
+    from scripts.r2_null_calibration import (
+        _episode_permute,
+        episode_perm_p,
+        episode_units,
+    )
+
+    rng = np.random.default_rng(11)
+    T = 1500
+    storm = np.zeros(T, bool)
+    i = 0
+    while i < T - 20:
+        i += int(rng.integers(20, 61))
+        if i >= T:
+            break
+        e = int(rng.integers(2, 15))
+        storm[i : i + e] = True
+        i += e
+    quiet = np.zeros(T, bool)
+    quiet[(~storm) & (rng.random(T) < 0.5)] = True
+    units = episode_units(storm)
+    y_inj = rng.standard_normal(T) - 3.0 * storm
+
+    n_perm = 100
+    p_tab, obs_tab = episode_perm_p(y_inj, storm, quiet, units, n_perm, np.random.default_rng(5))
+    rng_ref = np.random.default_rng(5)
+    cnt = 0
+    for _ in range(n_perm):
+        yp = _episode_permute(y_inj, units, rng_ref)
+        if abs(yp[storm].mean() - yp[quiet].mean()) >= abs(obs_tab):
+            cnt += 1
+    assert p_tab == (1 + cnt) / (1 + n_perm)
+
+
 def test_cell_residualize_zero_cell_means():
     import numpy as np
 
