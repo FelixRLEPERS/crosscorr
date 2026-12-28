@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+
+\usepackage{cmap}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\hypersetup{colorlinks=false,hidelinks,pdfauthor={Petrov \& Petrov},
+            pdftitle={Response to Editor - Manuscript 2026SW005535}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Response to Editor --- Manuscript 2026SW005535
+(Reject \& Resubmit)}
+\end{center}
+
+\vspace{0.5ex}
+
+\noindent\textbf{Journal:} Space Weather (AGU)\\
+\textbf{Editor:} Jiaojiao Zhang\\
+\textbf{Date:} 2026-11-20
+
+\vspace{0.8ex}
+\hrule
+\vspace{1.2ex}
+
+Dear Dr. Zhang,
+
+Thank you for your assessment of our manuscript and for inviting a
+resubmission.
+
+\section*{Editor's decision comment (quoted)}
+
+\begin{quote}
+``I have received 0 reviews \ldots key points and abstract are clearly too
+long \ldots I am rejecting it now so as not to put a time constraint on your
+revision \ldots Once the revisions are complete, I would like to encourage you
+to resubmit the paper.''
+\end{quote}
+
+\emph{(Ellipses mark elided text; the full decision letter is available in
+the submission portal under manuscript 2026SW005535.)}
+
+The decision was a \textbf{format-only desk rejection with zero reviews}: the
+scientific content has not yet been evaluated. Below we address each
+requirement from your letter and the submission checklist.
+
+\section*{Response to the formatting requirements}
+
+\subsection*{1.\ Key Points shortened to $\le$140 characters each}
+
+The manuscript now contains exactly three Key Points. Lengths were verified
+programmatically with Python \texttt{len()} on the rendered text of each item
+(spaces included):
+
+\begin{center}
+\begin{tabular}{l c}
+\hline
+\textbf{Item} & \textbf{English (chars)} \\
+\hline
+KP1 --- storm suppression per active transmitter & 102 \\
+KP2 --- equatorial-to-auroral drop gradient & 113 \\
+KP3 --- normalisation removes the low-latitude 15\,m drop & 128 \\
+\textbf{Limit} & \textbf{$\le$ 140} \\
+\hline
+\end{tabular}
+\end{center}
+
+The same check on our Russian version gives 108 / 103 / 133 characters; those
+counts refer to an internal translation, which is not part of this
+submission.
+
+\subsection*{2.\ Abstract shortened to compliance}
+
+The Abstract is now \textbf{207 words} --- within the 200--220 word target.
+The shortened abstract retains the core methodology (18-month wspr.live
+dataset, flare exclusion via GOES XRS, normalisation by active transmitters,
+block-permutation and negative-binomial inference) and all headline numbers
+($-$23.9\,\% / $-$22.5\,\% / $-$30.1\,\%, gradient $-$72.7\,\% vs.\
+$-$12.8\,\%, held-out 19--23\,\%, negative-binomial model on all 198 storm
+epochs). The previously $\approx$600-word abstract was cut to roughly one
+third of its length.
+
+\subsection*{3.\ Marked copy produced (letter item 2)}
+
+A copy of the manuscript with all changes marked (strikethrough for deleted
+text, underline for added text) was generated with \texttt{latexdiff} against
+the version submitted on 6 November 2026 (tag \texttt{v1.6.4}, commit
+\texttt{f04dc4f}):
+
+\begin{itemize}
+\item \texttt{paper/main\_marked.pdf} (219 additions / 243 deletions marked)
+\end{itemize}
+
+The marked copy builds without errors or undefined references.
+
+\subsection*{4.\ Conflict of Interest statement added (letter item 4)}
+
+A dedicated section was added to the Article File, after Acknowledgments:
+\textbf{Conflict of Interest Statement} --- ``The authors declare no conflicts
+of interest.''
+
+\subsection*{5.\ Data and code cited in References (submission checklist)}
+
+Both the dataset and the analysis code are now cited \textbf{in text} in the
+Open Research section (\texttt{\textbackslash citep}) \textbf{and} carry full
+records in References:
+
+\begin{itemize}
+\item Petrov, A., and M. Petrov (2026a), \emph{CrossCorr: scale-dependent
+  WSPR response to geomagnetic storms --- analysis code},
+  \url{https://doi.org/10.5281/zenodo.23895056} (version DOI, v1.6.4, MIT).
+\item Petrov, A., and M. Petrov (2026b), \emph{CrossCorr unified dataset:
+  WSPR spots, Kp and Dst indices (April 2024 -- September 2025)},
+  \url{https://doi.org/10.5281/zenodo.23802881} (version DOI of the data
+  record).
+\end{itemize}
+
+The concept DOI 10.5281/zenodo.23285958 remains in place for the code
+repository.
+
+\subsection*{6.\ Supporting Information (submission checklist)}
+
+No Supporting Information accompanies this manuscript.
+
+\section*{Disclosures}
+
+\subsection*{Dst parser correction (carried over from the previous report)}
+
+The Dst parser bug reported previously has been fixed in this version: the
+parser now reads the WDC Kyoto provisional Dst file with the correct
+fixed-width format, restoring 644 missing hourly values (hourly record count
+12\,508 $\to$ 13\,152; storm hours 471 $\to$ 886; minimum $-$96 $\to$
+$-$406~nT). The corrected statistics and the corresponding manuscript text
+(Table 5 and the Dst-based results) are included in the resubmitted PDFs.
+All Dst-dependent figures were rerun after the fix.
+
+\subsection*{Key Point 2 direction correction}
+
+During final proofreading we found that the direction of the latitude
+gradient in KP2 had been inverted in a working draft (``grows from auroral to
+equatorial''). It now correctly reads ``grows from equatorial to auroral
+latitudes: $-$72.7\,\% near the auroral zone vs.\ $-$12.8\,\% near the
+equator'', consistent with the numbers quoted. The marked copy shows this
+change explicitly.
+
+\subsection*{Flare-included clarification in the Abstract}
+
+To remove an ambiguity between the flare-free headline permutation result
+(169 storm epochs) and the negative-binomial model, the Abstract now states
+explicitly that the NB estimates are confirmed ``on all 198 storm epochs'',
+matching the Table 4 caption in the body.
+
+\section*{What was NOT changed}
+
+\begin{itemize}
+\item No mathematical results, statistical conclusions, or the structure of
+  the manuscript were modified beyond the items listed above.
+\item The revision is limited to: Key Points and Abstract compliance, the
+  already reported Dst parser correction, the COI statement, data/code
+  citations, and the marked copy.
+\end{itemize}
+
+We confirm that the revised manuscript conforms to the journal's formatting
+requirements and look forward to peer review.
+
+\vspace{1.5ex}
+Sincerely,\\
+The Authors
+
+\end{document}
