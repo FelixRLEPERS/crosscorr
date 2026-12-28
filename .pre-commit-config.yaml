@@ -14,3 +14,12 @@ repos:
       - id: check-yaml
       - id: check-added-large-files
         args: [--maxkb=2000]
+
+  - repo: local
+    hooks:
+      - id: check-paper-numbers
+        name: paper numbers-map traceability (R7)
+        entry: python scripts/check_paper_numbers.py
+        language: system
+        files: ^(paper/main\.tex|paper/numbers\.tex|results/numbers_map\.json|scripts/update_paper_numbers\.py)$
+        pass_filenames: false

@@ -10,6 +10,10 @@
 \usepackage{tabularx}
 \usepackage{lineno}
 
+% Generated paper numbers (scripts/update_paper_numbers.py); validated by
+% scripts/check_paper_numbers.py. Do not edit by hand.
+\input{numbers}
+
 \journalname{Space Weather}
 
 \begin{document}
@@ -25,8 +29,8 @@
 \maketitle
 \begin{keypoints}
 	\item Storms ($Kp \ge 5$) suppress WSPR spots per active transmitter:
-	\SI{-23.9}{\percent} (20\,m), \SI{-22.5}{\percent} (40\,m),
-	\SI{-30.1}{\percent} (15\,m).
+	\SI{\numPrimaryDropTwentyM}{\percent} (20\,m), \SI{\numPrimaryDropFortyM}{\percent} (40\,m),
+	\SI{\numPrimaryDropFifteenM}{\percent} (15\,m).
 	\item The WSPR drop grows from equatorial to auroral latitudes:
 	\SI{-72.7}{\percent} near the auroral zone vs.\ \SI{-12.8}{\percent}
 	near the equator.
@@ -39,20 +43,20 @@
 	We test whether geomagnetic storms ($Kp \ge 5$) suppress WSPR spot counts on
 	HF amateur bands. Using 18 months of wspr.live data (April 2024 -- September
 	2025; 39\,456 hourly records over 20\,m, 40\,m and 15\,m) with the GFZ
-	Potsdam $Kp$ index, excluding solar-flare hours via GOES XRS (169 storm and
+	Potsdam $Kp$ index, excluding solar-flare hours via GOES XRS (\numNStormPrimary storm and
 	2\,738 quiet epochs), we normalise hourly spot counts by the number of
 	active transmitters --- a selection-bias control. Storms reduce spots per
-	active transmitter on all three bands: \SI{-23.9}{\percent} (20\,m),
-	\SI{-22.5}{\percent} (40\,m), \SI{-30.1}{\percent} (15\,m) (episode-level
-	permutation $p \le 2 \times 10^{-5}$, \SI{50000}{iterations}); covariate-adjusted negative-binomial models on raw counts
+	active transmitter on all three bands: \SI{\numPrimaryDropTwentyM}{\percent} (20\,m),
+	\SI{\numPrimaryDropFortyM}{\percent} (40\,m), \SI{\numPrimaryDropFifteenM}{\percent} (15\,m) (episode-level
+	permutation $p \le \numPermFloorP$, \SI{50000}{iterations}); covariate-adjusted negative-binomial models on raw counts
 	(month, UTC-hour and day-of-week fixed effects, episode-clustered errors)
 	confirm the effect on all 198 storm epochs (\SI{-33.6}{\percent},
 	\SI{-27.1}{\percent}, \SI{-39.8}{\percent}). The response scales with
 	storm intensity
 	($\sim$\SI{-18}{\percent} at $Kp$ 5--6 to $\sim$\SI{-43}{\percent} at
 	$Kp \ge 6$ on 20/40\,m; episode-level Spearman trend significant for
-	20\,m and 40\,m, $p = 0.014$ and $0.024$, not significant for 15\,m,
-	$p = 0.055$) and with latitude (\SI{-72.7}{\percent} auroral vs.\
+	20\,m and 40\,m, $p = \numTrendPTwentyM$ and $\numTrendPFortyM$, not significant
+	for 15\,m, $p = \numTrendPFifteenM$) and with latitude (\SI{-72.7}{\percent} auroral vs.\
 	\SI{-12.8}{\percent} equatorial, $5.7\times$), and replicates in direction
 	on an independent held-out period (January--March 2026;
 	covariate-adjusted \SIrange{19}{23}{\percent}). Frequency and UT-window
@@ -364,9 +368,9 @@ residualisation at 0.70--0.80; on the real data this attenuation
 does not materialise ($\approx$1.0): the cross-fitted residual
 differences are 0.97--1.15 times the raw storm--quiet difference
 across the three bands, and the cross-fitted-adjusted percentage
-drops (\SI{-27.4}{\percent}, \SI{-24.2}{\percent},
-\SI{-29.2}{\percent}) are close to the raw drops
-(\SI{-23.9}{\percent}, \SI{-22.5}{\percent}, \SI{-30.1}{\percent}).
+drops (\SI{\numPrimaryCfAdjTwentyM}{\percent}, \SI{\numPrimaryCfAdjFortyM}{\percent},
+\SI{\numPrimaryCfAdjFifteenM}{\percent}) are close to the raw drops
+(\SI{\numPrimaryDropTwentyM}{\percent}, \SI{\numPrimaryDropFortyM}{\percent}, \SI{\numPrimaryDropFifteenM}{\percent}).
 The percentage drops reported in Table~\ref{tab:main} and
 Table~\ref{tab:scale} use the raw difference normalised by the
 quiet-time mean (Eq.~\eqref{eq:drop} below) and remain the headline
@@ -452,7 +456,7 @@ monotonic gradient.
 To test statistical significance while accounting for temporal
 autocorrelation and storm-episode clustering, we use an
 episode-level permutation procedure. The independent unit of the
-series is not the 3-h epoch but the storm episode: 58 episodes
+series is not the 3-h epoch but the storm episode: \numEpisodesRoundThree episodes
 separated by quiet intervals of more than 12\,h carry the storm
 signal (Section~2.2), and the epochs within an episode are strongly
 autocorrelated.
@@ -490,7 +494,7 @@ autocorrelated.
 
 We apply the add-one (Davison-Hinkley) correction shown in
 Eq.~\eqref{eq:perm-p}, which yields a minimum resolvable
-p-value of $2 \times 10^{-5}$ at \SI{50000}{iterations}.
+p-value of $\numPermFloorP$ at \SI{50000}{iterations}.
 
 The design is conservative. Under a full synthetic null built from
 quiet epochs (audit artifact \texttt{R2B\_B\_EPISODE\_2026-12-28}),
@@ -541,12 +545,12 @@ labeled as such.
 Drop\% is computed per group as
 $(S_{\text{obs}} - S_{\text{exp}}) / S_{\text{exp}}$, where
 $S_{\text{exp}} = S_{\text{quiet}} \cdot (T_{\text{storm}} /
-T_{\text{quiet}})$, with $T_{\text{storm}} = 169$\,h and
+T_{\text{quiet}})$, with $T_{\text{storm}} = \numNStormPrimary$\,h and
 $T_{\text{quiet}} = 2\,738$\,h --- one sampled hour per 3-h $Kp$ epoch
 (4\,349 of 4\,384 epochs covered, 99.2\%). It is not the raw aggregate
 ratio $S_{\text{obs}} / S_{\text{quiet}}$ (\SI{1.72}{\percent} at
 high latitude, pooled), because the quiet window is $16.2\times$ longer;
-the raw ratio must be normalized by 169/2738 before comparison.
+the raw ratio must be normalized by \numNStormPrimary/\numNQuietPrimary before comparison.
 
 Block-size sensitivity (raw spot counts; measured under the
 block-permutation design that preceded the episode-level primary test
@@ -592,7 +596,7 @@ gap+episode units.
 We apply the Benjamini--Hochberg (BH) false discovery rate (FDR) correction
 \citep{benjamini1995} to the 6 primary statistical tests (3 bands $\times$
 \{$Kp$, $Dst$\}) at $\alpha = 0.05$. All six tests have raw
-$p \le 2 \times 10^{-5}$ (no permuted statistic exceeded the observed value in \SI{50000}{iterations}), yielding all $p_{\text{FDR}} \le 2 \times 10^{-5}$.
+$p \le \numPermFloorP$ (no permuted statistic exceeded the observed value in \SI{50000}{iterations}), yielding all $p_{\text{FDR}} \le \numPermFloorP$.
 
 Confirmatory hypotheses were limited to the six primary band--index
 tests and the nine pairwise $Kp$-bin comparisons. The UT-window
@@ -607,18 +611,18 @@ Four robustness checks were performed:
 
 \begin{enumerate}
 	\item \textbf{Independent events:} The 198 storm epochs derive from 76 storm days,
-	      grouping into 58 episodes separated by more than 12~h, across 18 months
+	      grouping into \numEpisodesRoundThree episodes separated by more than 12~h, across 18 months
 	      and covering all four seasons. This is not a single-event result.
 	\item \textbf{Absolute magnitude:} The observed drops per active transmitter
-	      (\SI{-23.9}{\percent} on 20\,m, \SI{-22.5}{\percent} on 40\,m,
-	      \SI{-30.1}{\percent} on 15\,m) at $Kp \ge 5$ are consistent with
+	      (\SI{\numPrimaryDropTwentyM}{\percent} on 20\,m, \SI{\numPrimaryDropFortyM}{\percent} on 40\,m,
+	      \SI{\numPrimaryDropFifteenM}{\percent} on 15\,m) at $Kp \ge 5$ are consistent with
 	      the magnitude of MUF depression reported for moderate storms
 	      \citep{davies1990}. Spot-count loss and MUF reduction are distinct
 	      quantities, so we compare orders of magnitude only. This is not a
 	      blackout.
 	\item \textbf{Index-independence:} Both $Kp$ and $Dst$, derived from
 	      independent magnetometer networks, show the effect at
-	      $p \le 2 \times 10^{-5}$ on all three bands.
+	      $p \le \numPermFloorP$ on all three bands.
 	\item \textbf{Day-of-week confounder:} As noted in Section~3.1, the
 	      correlation between day\_of\_week and $Kp$ is $r = -0.0087$.
 \end{enumerate}
@@ -650,8 +654,8 @@ leave-one-episode-out jackknife.
 Table~\ref{tab:main} presents the raw-count estimators of the primary
 result: storm-induced WSPR spot reduction on all three HF bands. The
 headline permutation drops on spots per active transmitter are
-\SI{-23.9}{\percent} (20\,m), \SI{-22.5}{\percent} (40\,m) and
-\SI{-30.1}{\percent} (15\,m), all $p \le 2 \times 10^{-5}$.
+\SI{\numPrimaryDropTwentyM}{\percent} (20\,m), \SI{\numPrimaryDropFortyM}{\percent} (40\,m) and
+\SI{\numPrimaryDropFifteenM}{\percent} (15\,m), all $p \le \numPermFloorP$.
 
 \begin{table}[h]
 	\centering
@@ -693,10 +697,10 @@ headline permutation drops on spots per active transmitter are
 
 All three bands show a highly significant reduction in spot density during
 $Kp \ge 5$ conditions (episode-level permutation, \SI{50000}{iterations}). On spots per active transmitter the
-effect is strongest on 15\,m (\SI{-30.1}{\percent}) and nearly
-identical on 20\,m and 40\,m (\SI{-23.9}{\percent} and
-\SI{-22.5}{\percent}); the corresponding raw-count drops are
-$-25.5$\%, $-25.3$\% and $-36.8$\% (flare-free, 169 epochs). After covariate
+effect is strongest on 15\,m (\SI{\numPrimaryDropFifteenM}{\percent}) and nearly
+identical on 20\,m and 40\,m (\SI{\numPrimaryDropTwentyM}{\percent} and
+\SI{\numPrimaryDropFortyM}{\percent}); the corresponding raw-count drops are
+$-25.5$\%, $-25.3$\% and $-36.8$\% (flare-free, \numNStormPrimary epochs). After covariate
 adjustment the 20\,m drop increases in magnitude to \SI{-33.6}{\percent}
 (95\% CI [\SI{-39.9}{\percent}, \SI{-26.7}{\percent}]): storm epochs are
 over-represented at 00 UTC and in June 2025, when the 20\,m quiet baseline is
@@ -707,7 +711,7 @@ essentially unchanged (\SI{-27.1}{\percent}
 adjusted ordering is monotonic with frequency (15 $>$ 20 $>$ 40\,m), unlike
 the raw near-equality of 20 and 40\,m. All results remain significant after
 Benjamini--Hochberg FDR correction across 6 tests
-($p_{\text{FDR}} \le 2 \times 10^{-5}$ for all).
+($p_{\text{FDR}} \le \numPermFloorP$ for all).
 
 The $Dst$-based analysis provides an independent check
 (Table~\ref{tab:dst}); however, because Table~\ref{tab:dst} reports
@@ -825,38 +829,44 @@ The drop approximately doubles from $Kp = 5\text{--}6$
 for 20\,m and 40\,m. At $Kp \ge 7$, the reduction reaches
 \SIrange{52}{59}{\percent} across all bands---severe but not at blackout
 levels ($\SI{100}{\percent}$ loss). An episode-level trend test across
-the three storm bins on the primary flare-free basis (76 episode units;
-ordinal slope on $Kp$ scores 0/1/2 and episode-level Spearman, both on
-cross-fitted residuals with episode permutation) gives Spearman
-$\rho = -0.324$ ($p = 0.014$) for 20\,m, $-0.294$ ($p = 0.024$) for
-40\,m and $-0.252$ ($p = 0.055$) for 15\,m: the trend is significant
-for 20\,m and 40\,m but not for 15\,m. The ordinal-slope variant agrees
-for all three bands ($p = 4.0\times10^{-3}$, $5.0\times10^{-4}$ and
-$0.103$). An earlier round3-basis trend (58 episodes; raw counts with
-flare hours included) gave 20\,m $p = 0.013$, 15\,m $p = 0.025$ and
-40\,m $p = 0.168$, with the slope and Spearman statistics disagreeing
-at 40\,m and 15\,m; the non-significant 40\,m result there reflected
-insufficient power on the round3 basis (58 episodes), and the
-significant 15\,m result was Spearman-only (slope $p = 0.108$). The
-round3 trend numbers are superseded; the primary basis is reported
-here.
+the three storm bins on the primary flare-free basis
+(\numEpisodesPrimary episode units; ordinal slope on $Kp$ scores 0/1/2
+and episode-level Spearman, both on cross-fitted residuals with episode
+permutation) gives Spearman $\rho = \numTrendRhoTwentyM$ ($p = \numTrendPTwentyM$)
+for 20\,m, $\numTrendRhoFortyM$ ($p = \numTrendPFortyM$) for 40\,m and
+$\numTrendRhoFifteenM$ ($p = \numTrendPFifteenM$) for 15\,m: the trend is
+significant for 20\,m and 40\,m but not for 15\,m. The ordinal-slope
+variant agrees for all three bands ($p = \numTrendSlopePTwentyM$,
+$\numTrendSlopePFortyM$ and $\numTrendSlopePFifteenM$). An earlier round3-basis
+trend (\numEpisodesRoundThree episodes; raw counts with flare hours
+included) gave 20\,m $p = \numTrendRoundThreePTwentyM$, 15\,m
+$p = \numTrendRoundThreePFifteenM$ and 40\,m $p = \numTrendRoundThreePFortyM$,
+with the slope and Spearman statistics disagreeing at 40\,m and 15\,m;
+the non-significant 40\,m result there reflected insufficient power on
+the round3 basis (\numEpisodesRoundThree episodes), and the
+significant 15\,m result was Spearman-only (slope
+$p = \numTrendRoundThreeSlopePFifteenM$). The round3 trend numbers are
+superseded; the primary basis is reported here.
 
 The scale-dependence is supported by pairwise episode-level permutation tests between
 $Kp$ bins (all 9 combinations; Table~\ref{tab:pairwise}). In the primary
-flare-free set (169 storm epochs), three of the nine pairwise comparisons
-survive Benjamini--Hochberg correction (20\,m $5\text{--}6$ vs $7+$,
-$p = 4.4\times10^{-3}$; 40\,m $6\text{--}7$ vs $7+$, $p = 3.6\times10^{-3}$;
-40\,m $5\text{--}6$ vs $7+$, $p = 3.6\times10^{-4}$); when flare hours are
+flare-free set (\numNStormPrimary storm epochs), three of the nine
+pairwise comparisons survive Benjamini--Hochberg correction (20\,m
+$5\text{--}6$ vs $7+$, $p = \numPairwisePTwentyFiveSixVsSevenPlus$; 40\,m
+$6\text{--}7$ vs $7+$, $p = \numPairwisePFortySixSevenVsSevenPlus$; 40\,m
+$5\text{--}6$ vs $7+$, $p = \numPairwisePFortyFiveSixVsSevenPlus$); when flare hours are
 included (198 epochs, sensitivity analysis), six of nine survive.
 Table~\ref{tab:pairwise} reports the flare-included sensitivity analysis,
 so its q-values ($p_{\text{FDR}}$ of the three exceptions: 0.063, 0.097,
 0.855) refer to that set. Two secondary claims are revised by the
 primary-basis re-run: the pairwise 15\,m $Kp$ $5\text{--}6$ vs $7+$
-contrast loses its nominal significance ($p = 0.038 \rightarrow 0.123$),
-and the 15\,m trend claim is withdrawn (primary-basis $p = 0.055$; the
-earlier significant round3 result was Spearman-only); conversely, the
-40\,m trend regains significance on the primary basis ($p = 0.024$;
-the round3 $p = 0.168$ was power-limited); the BH-significant set of
+contrast loses its nominal significance
+($p = \numPairwiseFifteenFiveSixVsSevenPlusRawP \rightarrow \numPairwiseFifteenFiveSixVsSevenPlusEpisodeP$),
+and the 15\,m trend claim is withdrawn (primary-basis $p = \numTrendPFifteenM$;
+the earlier significant round3 result was Spearman-only); conversely,
+the 40\,m trend regains significance on the primary basis
+($p = \numTrendPFortyM$; the round3 $p = \numTrendRoundThreePFortyM$ was
+power-limited); the BH-significant set of
 the primary pairwise family is unchanged (3/9). The individual high-$Kp$
 contrasts are therefore not all resolved, and the highest bin
 contains only 12 independent episodes. A leave-one-episode-out jackknife preserves the
@@ -895,9 +905,9 @@ point ordering, not the significance of individual contrasts.
 \subsection{Frequency dependence}
 
 The frequency dependence is consistent with a dual-mechanism structure
-(Figure~\ref{fig:freq}): 15\,m (\SI{-30.1}{\percent}) is substantially more
-affected than 20\,m (\SI{-23.9}{\percent}) and 40\,m
-(\SI{-22.5}{\percent}). After covariate adjustment the ordering becomes
+(Figure~\ref{fig:freq}): 15\,m (\SI{\numPrimaryDropFifteenM}{\percent}) is substantially more
+affected than 20\,m (\SI{\numPrimaryDropTwentyM}{\percent}) and 40\,m
+(\SI{\numPrimaryDropFortyM}{\percent}). After covariate adjustment the ordering becomes
 monotonic (15\,m \SI{-39.8}{\percent}, 20\,m \SI{-33.6}{\percent},
 40\,m \SI{-27.1}{\percent}), whereas the raw 20\,m and 40\,m drops are nearly
 equal; this is expected if 20\,m receives an additional MUF penalty during
@@ -910,8 +920,8 @@ night-time absorption.
 	\caption{Frequency dependence of the WSPR storm response. Spot reduction
 		for the three HF bands during $Kp \ge 5$ storms (spots per
 		active transmitter). The 15\,m band shows substantially
-		stronger suppression (\SI{-30.1}{\percent}) than 20\,m
-		(\SI{-23.9}{\percent}) and 40\,m (\SI{-22.5}{\percent}), consistent with the dual-mechanism
+		stronger suppression (\SI{\numPrimaryDropFifteenM}{\percent}) than 20\,m
+		(\SI{\numPrimaryDropTwentyM}{\percent}) and 40\,m (\SI{\numPrimaryDropFortyM}{\percent}), consistent with the dual-mechanism
 		interpretation (MUF reduction on 15\,m, D-layer absorption on
 		20\,m/40\,m).}
 	\label{fig:freq}
@@ -932,7 +942,7 @@ simultaneously:
 	      operate well below typical MUF, so their primary sensitivity is to
 	      non-deviative absorption in the D-region, which scales as
 	      $\propto 1/f^2$. However, the total drops are nearly equal
-	      (\SI{-23.9}{\percent} vs \SI{-22.5}{\percent}), which appears to
+	      (\SI{\numPrimaryDropTwentyM}{\percent} vs \SI{\numPrimaryDropFortyM}{\percent}), which appears to
 	      contradict the $1/f^2$ scaling (40\,m at \SI{7}{MHz} should be
 	      $\sim$4$\times$ more affected than 20\,m at \SI{14}{MHz}).
 \end{enumerate}
@@ -1081,10 +1091,10 @@ of both the primary effect and its scale-dependence (Table~\ref{tab:heldout}).
 
 All three bands show negative drops, significant under the residual
 episode-level permutation test of Section~3.3: $\SI{-26.7}{\percent}$
-(20\,m, $p = 9.8 \times 10^{-4}$), $\SI{-29.0}{\percent}$ (40\,m,
-$p = 6.0 \times 10^{-5}$), and $\SI{-22.1}{\percent}$ (15\,m,
-$p = 1.2 \times 10^{-3}$). The 15\,m replication survives at
-$p = 1.2 \times 10^{-3}$; the earlier in-sample value
+(20\,m, $p = \numHeldoutPTwentyM$), $\SI{-29.0}{\percent}$ (40\,m,
+$p = \numHeldoutPFortyM$), and $\SI{\numHeldoutDropFifteenMFrozen}{\percent}$
+(15\,m, $p = \numHeldoutPFifteenM$). The 15\,m replication survives at
+$p = \numHeldoutPFifteenM$; the earlier in-sample value
 ($8 \times 10^{-5}$, disputed in the external audit) is superseded by
 this honest episode-level estimate. The $p$-values test the residualised series,
 whereas the absolute-loss confidence interval in Table~\ref{tab:baseline}
@@ -1139,7 +1149,7 @@ Specifically, the raw frequency ordering inverts between the two periods:
 in training the raw (flare-included) drops are
 	\SI{-38.7}{\percent} (15\,m),
 \SI{-27.7}{\percent} (20\,m), and \SI{-27.2}{\percent} (40\,m), whereas
-in the held-out window they are \SI{-22.1}{\percent} (15\,m),
+in the held-out window they are \SI{\numHeldoutDropFifteenMFrozen}{\percent} (15\,m),
 \SI{-26.7}{\percent} (20\,m), and \SI{-29.0}{\percent} (40\,m)
 (Table~\ref{tab:heldout}). After covariate adjustment the held-out ordering
 becomes \SI{-23.4}{\percent} (15\,m), \SI{-21.2}{\percent} (40\,m) and
@@ -1327,7 +1337,7 @@ latitudes.
 	\caption{Time-normalized relative spot drop during storm epochs
 	($Kp \ge 5$) by midpoint-latitude group, 2024-04-01 -- 2025-10-01
 	(Drop\% on spots per active transmitter, Eq.~\eqref{eq:normtx};
-	definition in Section~\ref{sec:dropnorm}). $N_{\text{storm}}$ = 169
+	definition in Section~\ref{sec:dropnorm}). $N_{\text{storm}}$ = \numNStormPrimary
 	storm epochs of 3\,920 analysed epochs (flare-controlled; 4\,349 of
 	4\,384 epochs covered at 3-h $Kp$ cadence, 99.2\%), identical across
 	groups (the epoch universe is shared; groups
@@ -1379,7 +1389,7 @@ $\rightarrow$ neutral temperature increase $\rightarrow$ composition changes
 $\rightarrow$ $f_oF_2$ decreases $\rightarrow$ MUF drops below the operating
 frequency on affected paths $\rightarrow$ signal no longer reflects
 $\rightarrow$ fewer WSPR spots. This mechanism predominantly affects the
-highest band, 15\,m (\SI{-30.1}{\percent}).
+highest band, 15\,m (\SI{\numPrimaryDropFifteenM}{\percent}).
 
 \textbf{D-layer absorption chain:} $Kp$ increase $\rightarrow$ particle
 precipitation (electrons and protons) $\rightarrow$ D-region ionisation
@@ -1531,7 +1541,7 @@ establishing a unique mechanism attribution.
 	      period is not to discover new effects but to confirm the direction
 	      and order of magnitude of the primary results and the
 	      scale-dependence gradient on independent data.
-	      The primary effect replicates on all three bands in the held-out data ($p \le 1.2 \times 10^{-3}$). The held-out power for scale-dependence is limited by the small number of storm epochs ($N = 47$); the scale-dependent effect should therefore be regarded as a training-set result directionally confirmed by held-out, not as an independently powered claim.
+	      The primary effect replicates on all three bands in the held-out data ($p \le \numHeldoutPFifteenM$). The held-out power for scale-dependence is limited by the small number of storm epochs ($N = 47$); the scale-dependent effect should therefore be regarded as a training-set result directionally confirmed by held-out, not as an independently powered claim.
 	      A 6-month
 	      replication is planned but not yet complete due to wspr.live server
 	      throughput limits.
@@ -1540,8 +1550,8 @@ establishing a unique mechanism attribution.
 	      period from January--March to January--June 2026 to increase
 	      storm sample size ($N_{\text{storm}} = 47 \rightarrow 70$).
 	      The primary effect remains significant on all three bands
-	      ($p < 0.05$), but the 15\,m drop weakens from \SI{-22.1}{\percent}
-	      to \SI{-10.0}{\percent}. This is consistent with seasonal
+	      ($p < 0.05$), but the 15\,m drop weakens from \SI{\numHeldoutDropFifteenMFrozen}{\percent}
+	      to \SI{\numHeldoutDropFifteenMExtended}{\percent}. This is consistent with seasonal
 	      dependence (summer sporadic-E and lower storm frequency in
 	      April--June) and does not invalidate the January--March result;
 	      it highlights that 15\,m is the most seasonally sensitive band
@@ -1620,8 +1630,9 @@ establishing a unique mechanism attribution.
 	      (e.g.\ the 15\,m trend) is not evidence of absence.
 	\item \textbf{One sampled hour per $Kp$ epoch (latitude analysis):}
 	      The $Kp$ join of the latitude-group analysis samples one hour
-	      per 3-hour epoch (the hour of the $Kp$ timestamp), yielding 169
-	      storm-hours and 2738 quiet-hours of exposure rather than the
+	      per 3-hour epoch (the hour of the $Kp$ timestamp), yielding
+	      \numNStormPrimary storm-hours and \numNQuietPrimary quiet-hours
+	      of exposure rather than the
 	      full 507/8214 hours. Reported means are per sampled hour;
 	      extrapolation to full 3-hour epochs is not claimed. The drop\%
 	      ratio is invariant to this sampling because storm and quiet
@@ -1630,9 +1641,11 @@ establishing a unique mechanism attribution.
 	      analysis is reported with solar-flare hours excluded: the
 	      1\,325 flare hours (10.1\%) remove the sampled hour of 429 of
 	      4\,349 covered epochs (9.9\%; of these, 326 are storm or quiet
-	      epochs: $N_{\text{storm}}$ 198 $\rightarrow$ 169,
-	      $N_{\text{quiet}}$ 3035 $\rightarrow$ 2738), leaving 3\,920
-	      analysed epochs (169 storm, 2\,738 quiet, 1\,013 intermediate
+	      epochs: $N_{\text{storm}}$ 198 $\rightarrow$ \numNStormPrimary,
+	      $N_{\text{quiet}}$ 3035 $\rightarrow$ \numNQuietPrimary), leaving
+	      3\,920
+	      analysed epochs (\numNStormPrimary storm, 2\,738 quiet,
+	      1\,013 intermediate
 	      $3 \le Kp < 5$). The pooled drops shift by only 1--3\,pp and all
 	      $p$-values stay at the permutation floor, so the auroral gradient
 	      is not a flare (SID) artifact; the smaller epoch sample lowers
@@ -1692,14 +1705,15 @@ establishing a unique mechanism attribution.
 	      night. External validation against riometers, ionosondes or TEC
 	      maps was not performed and remains future work.
 	\item \textbf{Episode-level power:} The 198 storm epochs correspond to
-	      58 episodes; the $Kp \ge 7$ bin contains 12 episodes. The
+	      \numEpisodesRoundThree episodes; the $Kp \ge 7$ bin contains 12 episodes. The
 	      episode-level trend is not significant for 15\,m on the
-	      primary basis ($p = 0.055$; slope $p = 0.103$), and the 15\,m
-	      $5\text{--}6$ vs $\ge 7$ pairwise contrast is no longer
-	      nominally significant ($p = 0.123$; previously $0.038$). The
+	      primary basis ($p = \numTrendPFifteenM$; slope $p = \numTrendSlopePFifteenM$),
+	      and the 15\,m $5\text{--}6$ vs $\ge 7$ pairwise contrast is no
+	      longer nominally significant ($p = \numPairwiseFifteenFiveSixVsSevenPlusEpisodeP$;
+	      previously $\numPairwiseFifteenFiveSixVsSevenPlusRawP$). The
 	      gradient should be treated as suggestive at the highest $Kp$.
 	\item \textbf{Frequency ordering:} The raw held-out ordering inverts:
-	      15\,m is the smallest drop (\SI{-22.1}{\percent}) and 40\,m the
+	      15\,m is the smallest drop (\SI{\numHeldoutDropFifteenMFrozen}{\percent}) and 40\,m the
 	      largest (\SI{-29.0}{\percent}). After adjustment 15\,m is again the
 	      most affected band, but the 20\,m/40\,m order remains reversed
 	      relative to training, and the confidence intervals overlap broadly.
@@ -1738,9 +1752,9 @@ in WSPR spot density, with five principal conclusions:
 {\sloppy
 \begin{enumerate}
 	\item \textbf{Primary effect:} Storm-induced reduction of spots per active transmitter is
-	      \SI{-23.9}{\percent} (20\,m), \SI{-22.5}{\percent} (40\,m), and
-	      \SI{-30.1}{\percent} (15\,m), all significant at
-	      $p \le 2 \times 10^{-5}$ (episode-level permutation,
+	      \SI{\numPrimaryDropTwentyM}{\percent} (20\,m), \SI{\numPrimaryDropFortyM}{\percent} (40\,m), and
+	      \SI{\numPrimaryDropFifteenM}{\percent} (15\,m), all significant at
+	      $p \le \numPermFloorP$ (episode-level permutation,
 	      \SI{50000}{iterations}). On raw spot counts, covariate-adjusted
 	      estimates are \SI{-33.6}{\percent}, \SI{-27.1}{\percent} and
 	      \SI{-39.8}{\percent}, respectively, with cluster-robust CIs
@@ -1751,8 +1765,9 @@ in WSPR spot density, with five principal conclusions:
 	      $\sim\SI{-34}{\percent}$ at $Kp = 6\text{--}7$, and
 	      $\sim\SI{-53}{\percent}$ at $Kp \ge 7$. The episode-level
 	      Spearman trend is significant for 20\,m and 40\,m
-	      ($p = 0.014$, $0.024$) but not for 15\,m ($p = 0.055$), and
-	      the ordinal-slope test agrees for all three bands;
+	      ($p = \numTrendPTwentyM$, $\numTrendPFortyM$) but not for 15\,m
+	      ($p = \numTrendPFifteenM$), and the ordinal-slope test agrees for
+	      all three bands;
 	      three of nine pairwise contrasts survive Benjamini--Hochberg
 	      correction in the primary flare-free set (six of nine in the
 	      flare-included sensitivity set). The highest
@@ -1763,7 +1778,7 @@ in WSPR spot density, with five principal conclusions:
 	\item \textbf{Independent replication:} On a held-out period
 	      (January--March 2026, updated live-database pull), the primary
 	      effect replicates in direction on all three bands under the residual episode-level
-	      permutation test ($p \le 1.2 \times 10^{-3}$; the 15\,m raw 95\% CI
+	      permutation test ($p \le \numHeldoutPFifteenM$; the 15\,m raw 95\% CI
 	      includes zero). The adjusted held-out drops are
 	      \SIrange{19}{23}{\percent} with CIs excluding zero, smaller than
 	      the training values; the replication is directional rather than
@@ -1853,7 +1868,7 @@ the 00 UTC excess are the main sources of the raw/adjusted difference for
 
 \subsection{Episode-level robustness}
 
-The 198 storm epochs group into 58 episodes separated by more than 12\,h.
+The 198 storm epochs group into \numEpisodesRoundThree episodes separated by more than 12\,h.
 Table~\ref{tab:episode} reports the number of episodes contributing to each
 $Kp$ bin, a cluster bootstrap that resamples episodes (2\,000 replicates),
 and the range of bin drops under a leave-one-episode-out jackknife. The
@@ -1940,7 +1955,7 @@ permutation.
 	\small
 	\caption{Permutation sensitivity of the primary effect. All schemes use
 		50\,000 iterations, 24-epoch blocks and seed 42; the minimum
-		resolvable $p$ is $2 \times 10^{-5}$. Standardized residuals are
+		resolvable $p$ is $\numPermFloorP$. Standardized residuals are
 		divided by the within-cell standard deviation before permutation;
 		the $Kp$-block scheme permutes $Kp$ blocks while holding the
 		residual series fixed.}
@@ -2039,8 +2054,8 @@ the extended January--June 2026 window as a sensitivity check. The
 primary held-out analysis above keeps the frozen January--March extract
 ($N_{\text{storm}} = 47$ per band); the extended window has
 $N_{\text{storm}} = 70$ per band. All three bands remain significant at
-$p < 0.05$, while the 15\,m drop weakens from \SI{-22.1}{\percent} to
-\SI{-10.0}{\percent}, consistent with the seasonal sensitivity of 15\,m
+$p < 0.05$, while the 15\,m drop weakens from \SI{\numHeldoutDropFifteenMFrozen}{\percent} to
+\SI{\numHeldoutDropFifteenMExtended}{\percent}, consistent with the seasonal sensitivity of 15\,m
 discussed in the Limitations. $p$-values are from the residual
 episode-level permutation test of Section~3.3; ratio CIs are 95\% block-bootstrap
 intervals (24-epoch blocks, 1\,000 resamples, seed 42).
