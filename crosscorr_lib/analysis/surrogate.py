@@ -33,7 +33,8 @@ def phase_surrogate(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """Возвращает фазовый суррогат для одномерного ряда.
 
     Фиксирует фазу DC (индекс 0) и Nyquist (последний индекс для чётной
-    длины), чтобы сохранить нулевое среднее и вещественность сигнала.
+    длины): фиксация DC сохраняет исходное (постоянное) среднее ряда,
+    а не нулевое; фиксация Nyquist сохраняет вещественность результата.
 
     NaN не удаляются, а интерполируются по индексу: длина результата всегда
     равна длине входа. Удаление NaN сдвигало бы все последующие отсчёты и
@@ -61,7 +62,7 @@ def phase_surrogate(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     magnitudes = np.abs(fft)
     random_phases = rng.uniform(-np.pi, np.pi, size=magnitudes.shape)
 
-    # Фиксация DC (сохраняет нулевое среднее)
+    # Фиксация DC (сохраняет исходное, постоянное, среднее ряда)
     random_phases[0] = 0.0
     # Фиксация Nyquist для чётных длин (сохраняет вещественность)
     if x.size % 2 == 0:
@@ -385,8 +386,8 @@ def max_lag_surrogate_pvalue(
         max_lag       : максимальный лаг
         n_surrogates  : число суррогатов
         seed          : seed для воспроизводимости
-        fisher        : использовать Fisher-weighted max (по умолчанию True).
-                        Если False — обычный max|rho|.
+        fisher        : использовать Fisher-weighted max (по умолчанию False —
+                        обычный max|rho|; при True — Fisher-weighted score).
         surrogate_method : 'iaaft' | 'phase' | 'time_shift'.
                            'iaaft' — сохраняет и спектр, и распределение
                            (Schreiber-Schmitz 1996), важно для heavy-tailed.
