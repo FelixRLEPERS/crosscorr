@@ -65,6 +65,45 @@ def test_deterministic_same_seed(tmp_path: Path):
 
 
 @requires_data
+def test_crossfit_residualizer_schema(tmp_path: Path):
+    """R2b smoke: --residualizer crossfit + --diagnostics produce the extended schema."""
+    r = _run_cli(
+        tmp_path,
+        "crossfit.json",
+        [
+            "--seed-base",
+            "42",
+            "--residualizer",
+            "crossfit",
+            "--inj-pcts",
+            "15m=0.4205,20m=0.3386,40m=0.2771",
+            "--diagnostics",
+            "--prereg-ref",
+            "docs/R2B_PREREG.md",
+        ],
+    )
+    assert r["_meta"]["residualizer"] == "crossfit"
+    assert r["_meta"]["prereg_ref"] == "docs/R2B_PREREG.md"
+    assert r["prereg_fallback_rule_ref"] == "docs/R2B_PREREG.md"
+    # crossfit runs: fallback field is None (crossfit IS the fallback);
+    # escalation_next is set only on FAIL.
+    assert r["fallback_activated"] is None
+    assert (r["verdict"] == "FAIL") == (r["escalation_next"] is not None)
+    assert r["injection"]["15m"]["delta_true_pct"] == pytest.approx(-42.05, abs=0.01)
+    # diagnostics present with all five variants
+    assert set(r["diagnostics"]) == {
+        "A_iid_random",
+        "B_ar1_random",
+        "C_iid_real",
+        "D_ar1_real",
+        "D_raw",
+    }
+    for d in r["diagnostics"].values():
+        assert 0.0 <= d["type_I_a05"] <= 1.0
+        assert 0.0 <= d["ks_p"] <= 1.0
+
+
+@requires_data
 def test_schema_and_ranges(tmp_path: Path):
     r = _run_cli(tmp_path, "schema.json", ["--seed-base", "42"])
     assert r["verdict"] in ("PASS", "PROVISIONAL", "FAIL")

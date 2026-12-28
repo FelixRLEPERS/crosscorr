@@ -39,6 +39,14 @@ Usage (full):
 Smoke (CI):
     python scripts/r2_null_calibration.py --n-null-runs 20 --n-perm 100
         --n-inj-runs 5 --n-perm-inj 50 --dry-run --out %TEMP%\\r2_smoke.json
+
+R2b (docs/R2B_PREREG.md, after the R2 FAIL activated fallback rule 2):
+    python scripts/r2_null_calibration.py --residualizer crossfit
+        --inj-pcts "15m=0.4205,20m=0.3386,40m=0.2771" --diagnostics
+        --prereg-ref docs/R2B_PREREG.md
+        --out audit/R2b_null_calibration_2026-12-28.json
+Defaults unchanged (insample + INJ_PCT), so the R2 artifact remains
+reproducible with the committed defaults.
 """
 
 from __future__ import annotations
@@ -53,6 +61,8 @@ import numpy as np
 import pandas as pd
 from scipy.signal import lfilter
 from scipy.stats import kstest
+
+from crosscorr_lib.analysis.cell_baselines import crossfit_quiet_cell_residuals
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_UNIFIED = ROOT / "data" / "processed" / "unified.parquet"
@@ -132,11 +142,15 @@ def load_inputs(unified_path: Path, tau_path: Path) -> dict:
     # NaN-сравнения в pandas/numpy уже дают False: эпоха без Dst не может быть
     # ни storm (Dst-клауза), ни quiet — остаётся только Kp-клауза storm.
 
+    ts_naive = merged["timestamp_utc"].dt.tz_localize(None)
     return {
         "n_epochs": int(len(merged)),
         "kp": merged["kp"].to_numpy(float),
         "cells": cells,
         "n_cells": int(n_cells),
+        "months": (ts_naive.dt.year * 12 + ts_naive.dt.month).to_numpy(),
+        "hods": ts_naive.dt.hour.to_numpy(),
+        "dows": ts_naive.dt.dayofweek.to_numpy(),
         "storm": storm,
         "quiet": quiet,
         "tau": tau,
@@ -220,7 +234,29 @@ def block_bootstrap_ci(
 # ---------------------------------------------------------------- runs
 
 
-def null_run(r: int, seed_base: int, data: dict, block: int, n_perm: int) -> dict:
+def residualize_y(
+    y: np.ndarray,
+    data: dict,
+    storm: np.ndarray,
+    quiet: np.ndarray,
+    residualizer: str,
+) -> np.ndarray:
+    """Residualize one synthetic series with the selected residualizer.
+
+    ``insample``: in-sample cell-mean (month x 3h-slot x dow, ALL epochs).
+    ``crossfit``: leave-one-month-out hour x dow shape from other months'
+    QUIET epochs + own-month quiet level (R2b fallback, docs/R2B_PREREG.md).
+    The quiet mask passed by the caller defines which epochs feed the
+    baseline (real masks in the main runs; variant masks in diagnostics).
+    """
+    if residualizer == "crossfit":
+        return crossfit_quiet_cell_residuals(y, data["months"], data["hods"], data["dows"], quiet)
+    return cell_residualize(y, data["cells"], data["n_cells"])
+
+
+def null_run(
+    r: int, seed_base: int, data: dict, block: int, n_perm: int, residualizer: str = "insample"
+) -> dict:
     """One null run: N1+N2 x 3 bands, residual and raw p."""
     rng = np.random.default_rng(seed_base + r)
     cells, n_cells = data["cells"], data["n_cells"]
@@ -236,7 +272,7 @@ def null_run(r: int, seed_base: int, data: dict, block: int, n_perm: int) -> dic
             else:
                 y = eps
             p_resid, d_resid = block_perm_p(
-                cell_residualize(y, cells, n_cells), storm, quiet, block, n_perm, rng
+                residualize_y(y, data, storm, quiet, residualizer), storm, quiet, block, n_perm, rng
             )
             p_raw, d_raw = block_perm_p(y, storm, quiet, block, n_perm, rng)
             out[f"{level}_{band}"] = {
@@ -248,20 +284,30 @@ def null_run(r: int, seed_base: int, data: dict, block: int, n_perm: int) -> dic
     return out
 
 
-def inj_run(r: int, seed_base: int, data: dict, block: int, n_perm: int, n_boot: int) -> dict:
+def inj_run(
+    r: int,
+    seed_base: int,
+    data: dict,
+    block: int,
+    n_perm: int,
+    n_boot: int,
+    residualizer: str = "insample",
+    inj_pcts: dict[str, float] | None = None,
+) -> dict:
     """One injection run on the N2 (realistic) null; per-band metrics."""
     rng = np.random.default_rng(seed_base + INJ_SEED_OFFSET + r)
     cells, n_cells = data["cells"], data["n_cells"]
     storm, quiet = data["storm"], data["quiet"]
+    pcts = inj_pcts if inj_pcts is not None else INJ_PCT
     out = {"run": r}
     for band in BANDS:
         bd = data["bands"][band]
         eps = ar1(rng, data["n_epochs"], data["rho"][band], bd["sigma"])
         mu_boot = rng.choice(bd["cell_means"], size=n_cells, replace=True)
         y = mu_boot[cells] + eps
-        delta_true = -INJ_PCT[band] * bd["mu_data"]  # signed drop during storms
+        delta_true = -pcts[band] * bd["mu_data"]  # signed drop during storms
         y_inj = y + delta_true * storm.astype(float)
-        y_resid = cell_residualize(y_inj, cells, n_cells)
+        y_resid = residualize_y(y_inj, data, storm, quiet, residualizer)
         p_inj, d_hat = block_perm_p(y_resid, storm, quiet, block, n_perm, rng)
         lo, hi = block_bootstrap_ci(y_resid, storm, quiet, block, n_boot, rng)
         out[band] = {
@@ -271,6 +317,60 @@ def inj_run(r: int, seed_base: int, data: dict, block: int, n_perm: int, n_boot:
             "ci_lo": lo,
             "ci_hi": hi,
             "mu_data": bd["mu_data"],
+        }
+    return out
+
+
+def diagnostics(
+    seed_base: int,
+    data: dict,
+    block: int,
+    residualizer: str,
+    n_runs: int = 300,
+    n_perm: int = 300,
+    band: str = "15m",
+) -> dict:
+    """A/B/C/D isolation (R2 stopping-rule carry-over, docs/R2B_PREREG.md).
+
+    Variants residualize with the SELECTED residualizer (variant masks feed
+    the baseline); ``D_raw`` skips residualization for direct comparability
+    with the R2 diagnosis (which had none). Band 15m, 300 runs x 300 perms.
+    """
+    rng_masks = np.random.default_rng(999)
+    T = data["n_epochs"]
+    p_st, p_qt = float(data["storm"].mean()), float(data["quiet"].mean())
+    storm_rand = rng_masks.random(T) < p_st
+    quiet_rand = (rng_masks.random(T) < p_qt) & ~storm_rand
+    bd = data["bands"][band]
+    rho = data["rho"][band]
+
+    variants: dict[str, tuple] = {
+        "A_iid_random": (lambda rng: rng.standard_normal(T), storm_rand, quiet_rand, True),
+        "B_ar1_random": (lambda rng: ar1(rng, T, rho, bd["sigma"]), storm_rand, quiet_rand, True),
+        "C_iid_real": (lambda rng: rng.standard_normal(T), data["storm"], data["quiet"], True),
+        "D_ar1_real": (
+            lambda rng: ar1(rng, T, rho, bd["sigma"]),
+            data["storm"],
+            data["quiet"],
+            True,
+        ),
+        "D_raw": (lambda rng: ar1(rng, T, rho, bd["sigma"]), data["storm"], data["quiet"], False),
+    }
+    out: dict[str, dict] = {}
+    for name, (gen, storm, quiet, do_resid) in variants.items():
+        ps = []
+        for r in range(n_runs):
+            rng = np.random.default_rng(seed_base + r)
+            y = gen(rng)
+            if do_resid:
+                y = residualize_y(y, data, storm, quiet, residualizer)
+            p, _ = block_perm_p(y, storm, quiet, block, n_perm, rng)
+            ps.append(p)
+        ps_arr = np.asarray(ps)
+        out[name] = {
+            "type_I_a05": float(np.mean(ps_arr < 0.05)),
+            "type_I_a10": float(np.mean(ps_arr < 0.10)),
+            "ks_p": float(kstest(ps_arr, "uniform").pvalue),
         }
     return out
 
@@ -320,6 +420,16 @@ def _zone_atten(a: float) -> str:
     return "FAIL"
 
 
+def _zone_coverage(c: float) -> str:
+    # R2b acceptance (docs/R2B_PREREG.md): coverage >= 0.85 PASS, >= 0.70
+    # PROVISIONAL, else FAIL. (R2 had no coverage criterion; measured 0.00.)
+    if c >= 0.85:
+        return "PASS"
+    if c >= 0.70:
+        return "PROVISIONAL"
+    return "FAIL"
+
+
 _RANK = {"PASS": 0, "PROVISIONAL": 1, "FAIL": 2}
 
 
@@ -331,6 +441,7 @@ def aggregate(
     null_results: list[dict],
     inj_results: list[dict],
     meta: dict,
+    diag_results: dict | None = None,
 ) -> dict:
     bands_out = {}
     for level in ("N1", "N2"):
@@ -360,6 +471,7 @@ def aggregate(
                 },
             }
 
+    pcts = meta.get("inj_pcts") or INJ_PCT
     inj_out = {}
     for band in BANDS:
         rows = [x[band] for x in inj_results]
@@ -371,7 +483,7 @@ def aggregate(
         )
         atten = float(np.mean(d_hat) / np.mean(d_true)) if np.mean(d_true) != 0 else float("nan")
         inj_out[band] = {
-            "delta_true_pct": -INJ_PCT[band] * 100.0,
+            "delta_true_pct": -pcts[band] * 100.0,
             "delta_hat_pct": float(np.mean(d_hat) / np.mean([r["mu_data"] for r in rows]) * 100.0),
             "attenuation": atten,
             "power_a05": float(np.mean(ps < 0.05)),
@@ -379,7 +491,9 @@ def aggregate(
             "p_median": float(np.median(ps)),
         }
 
-    # Verdict (prereg docs/R2_PREREG.md): N2 residual is primary; worst across bands.
+    # Verdict (prereg docs/R2_PREREG.md / docs/R2B_PREREG.md): N2 residual is
+    # primary; worst across bands. Coverage zone applies to R2b runs
+    # (residualizer=crossfit); for R2 runs it is reported but not gated.
     zones = []
     for band in BANDS:
         n2 = bands_out["N2"][band]["residual"]
@@ -389,6 +503,8 @@ def aggregate(
         zones.append(_zone_type_i_raw(bands_out["N2"][band]["raw"]["type_I_a05"]))
         zones.append(_zone_power(inj_out[band]["power_a05"]))
         zones.append(_zone_atten(inj_out[band]["attenuation"]))
+        if meta.get("residualizer") == "crossfit":
+            zones.append(_zone_coverage(inj_out[band]["ci_coverage"]))
     verdict = (
         "PASS"
         if all(z == "PASS" for z in zones)
@@ -396,7 +512,14 @@ def aggregate(
     )
 
     type_i_max = max(bands_out["N2"][b]["residual"]["type_I_a05"] for b in BANDS)
-    fallback = "cross_fitted_cell_baseline" if type_i_max > 0.07 else None
+    if meta.get("residualizer") == "crossfit":
+        # R2b: crossfit IS the fallback; on FAIL the prereg escalation ladder
+        # fires (docs/R2B_PREREG.md): R2b-i-a longer blocks first.
+        fallback = None
+        escalation = "R2b-i-a (crossfit + longer blocks 48/112)" if verdict == "FAIL" else None
+    else:
+        fallback = "cross_fitted_cell_baseline" if type_i_max > 0.07 else None
+        escalation = None
 
     stops = []
     if type_i_max > 0.10:
@@ -407,16 +530,25 @@ def aggregate(
         stops.append("STOP: injection power < 0.80 -> underpowered, R4 deferred")
     if any(not (0.70 <= inj_out[b]["attenuation"] <= 1.30) for b in BANDS):
         stops.append("INVESTIGATE: attenuation outside [0.70, 1.30] -> bias, Methods limitation")
+    if (
+        meta.get("residualizer") == "crossfit"
+        and min(inj_out[b]["ci_coverage"] for b in BANDS) < 0.70
+    ):
+        stops.append("INVESTIGATE: CI coverage < 0.70 -> bias, Methods limitation")
 
-    return {
+    result = {
         "null_metrics": bands_out,
         "injection": inj_out,
         "verdict": verdict,
         "fallback_activated": fallback,
+        "escalation_next": escalation,
         "stopping_rule_flags": stops,
-        "prereg_fallback_rule_ref": "docs/R2_PREREG.md",
+        "prereg_fallback_rule_ref": meta.get("prereg_ref", "docs/R2_PREREG.md"),
         "_meta": meta,
     }
+    if diag_results is not None:
+        result["diagnostics"] = diag_results
+    return result
 
 
 # ---------------------------------------------------------------- report
@@ -449,7 +581,8 @@ def write_report(path: Path, result: dict, null_results: list[dict]) -> None:
         f"epochs={meta['n_epochs_total']}, cells={meta['n_cells']}, "
         f"occupancy={meta['occupancy_mean']:.2f}",
         "",
-        "Prereg: docs/R2_PREREG.md (fallback declared before the run).",
+        f"Residualizer: **{meta.get('residualizer', 'insample')}** | "
+        f"prereg: {meta.get('prereg_ref', 'docs/R2_PREREG.md')} (declared before the run)",
         "",
         "## Null metrics (N2 realistic; N1 in JSON)",
         "",
@@ -488,24 +621,50 @@ def write_report(path: Path, result: dict, null_results: list[dict]) -> None:
         f"**{result['verdict']}** | fallback: {result['fallback_activated'] or 'not activated'}",
         "",
     ]
+    if result.get("escalation_next"):
+        lines += [
+            f"Escalation next (prereg {meta.get('prereg_ref', 'docs/R2_PREREG.md')}): {result['escalation_next']}",
+            "",
+        ]
     if result["stopping_rule_flags"]:
         lines += ["Stopping-rule flags:"] + [f"- {s}" for s in result["stopping_rule_flags"]] + [""]
+    if "diagnostics" in result:
+        lines += [
+            "## Diagnostics (A/B/C/D isolation, band 15m)",
+            "",
+            "| Variant | type-I a=.05 | type-I a=.10 | KS p |",
+            "|---|---|---|---|",
+        ]
+        for name, d in result["diagnostics"].items():
+            lines.append(
+                f"| {name} | {d['type_I_a05']:.3f} | {d['type_I_a10']:.3f} | {d['ks_p']:.3f} |"
+            )
+        lines.append("")
     ks_min = min(nm["N2"][b]["residual"]["ks_p"] for b in BANDS)
     ti_max = max(nm["N2"][b]["residual"]["type_I_a05"] for b in BANDS)
     pw_min = min(inj[b]["power_a05"] for b in BANDS)
     at_min = min(inj[b]["attenuation"] for b in BANDS)
-    lines += [
-        "## Draft Methods paragraph",
-        "",
-        "> Type-I error of the residual permutation test was calibrated",
-        "> empirically via null simulations with real Kp epoch labels, real",
-        "> (month x hour x dow) cell occupancy, and AR(1) innovations matched",
-        "> to per-band tau_int. Under the null, permutation p-values were",
-        f"> uniform (KS p = {ks_min:.2f}, type-I at alpha=0.05 = {ti_max:.3f}).",
-        "> Injection of a known effect matched to the observed headline yielded",
-        f"> power = {pw_min:.2f} and attenuation = {at_min:.2f}.",
-        "",
-    ]
+    if result["verdict"] == "PASS":
+        lines += [
+            "## Draft Methods paragraph",
+            "",
+            "> Type-I error of the residual permutation test was calibrated",
+            "> empirically via null simulations with real Kp epoch labels, real",
+            "> (month x hour x dow) cell occupancy, and AR(1) innovations matched",
+            "> to per-band tau_int. Under the null, permutation p-values were",
+            f"> uniform (KS p = {ks_min:.2f}, type-I at alpha=0.05 = {ti_max:.3f}).",
+            "> Injection of a known effect matched to the observed headline yielded",
+            f"> power = {pw_min:.2f} and attenuation = {at_min:.2f}.",
+            "",
+        ]
+    else:
+        lines += [
+            "## Draft Methods paragraph",
+            "",
+            "(intentionally empty: non-PASS verdict — the PASS-branch text does",
+            "not apply; see Verdict and the prereg escalation ladder)",
+            "",
+        ]
     path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
@@ -527,6 +686,28 @@ def main() -> None:
     ap.add_argument("--n-jobs", type=int, default=24)
     ap.add_argument("--dry-run", action="store_true", help="skip the MD report")
     ap.add_argument(
+        "--residualizer",
+        choices=("insample", "crossfit"),
+        default="insample",
+        help="insample: in-sample cell-mean (R2); crossfit: leave-one-month-out "
+        "quiet-only (R2b fallback, docs/R2B_PREREG.md)",
+    )
+    ap.add_argument(
+        "--inj-pcts",
+        type=str,
+        default=None,
+        help='injection deltas, e.g. "15m=0.4205,20m=0.3386,40m=0.2771"; '
+        "default: INJ_PCT (in-sample headline)",
+    )
+    ap.add_argument(
+        "--diagnostics",
+        action="store_true",
+        help="run the A/B/C/D isolation (300x300, band 15m) with the selected residualizer",
+    )
+    ap.add_argument(
+        "--prereg-ref", type=str, default="docs/R2_PREREG.md", help="prereg document reference"
+    )
+    ap.add_argument(
         "--out", type=Path, default=ROOT / "audit" / "R2_null_calibration_2026-12-28.json"
     )
     ap.add_argument("--report", type=Path, default=None)
@@ -534,6 +715,15 @@ def main() -> None:
 
     global BANDS
     BANDS = [b.strip() for b in args.bands.split(",")]
+
+    inj_pcts = dict(INJ_PCT)
+    if args.inj_pcts:
+        for part in args.inj_pcts.split(","):
+            k, v = part.split("=")
+            inj_pcts[k.strip()] = float(v)
+        missing = [b for b in BANDS if b not in inj_pcts]
+        if missing:
+            raise SystemExit(f"--inj-pcts missing bands: {missing}")
 
     data = load_inputs(args.unified, args.ess_tau)
     meta = {
@@ -555,20 +745,35 @@ def main() -> None:
         "storm_mask": "(Kp >= 5) | (Dst <= -50)",
         "quiet_mask": "(Kp < 3) & (Dst > -20)",
         "n_dst_missing_epochs": data["n_dst_missing"],
+        "residualizer": args.residualizer,
+        "inj_pcts": {b: inj_pcts[b] for b in BANDS},
+        "prereg_ref": args.prereg_ref,
     }
 
     from joblib import Parallel, delayed
 
     null_results = Parallel(n_jobs=args.n_jobs)(
-        delayed(null_run)(r, args.seed_base, data, args.block_size, args.n_perm)
+        delayed(null_run)(r, args.seed_base, data, args.block_size, args.n_perm, args.residualizer)
         for r in range(args.n_null_runs)
     )
     inj_results = Parallel(n_jobs=args.n_jobs)(
-        delayed(inj_run)(r, args.seed_base, data, args.block_size, args.n_perm_inj, args.n_boot_inj)
+        delayed(inj_run)(
+            r,
+            args.seed_base,
+            data,
+            args.block_size,
+            args.n_perm_inj,
+            args.n_boot_inj,
+            args.residualizer,
+            inj_pcts,
+        )
         for r in range(args.n_inj_runs)
     )
+    diag_results = None
+    if args.diagnostics:
+        diag_results = diagnostics(args.seed_base, data, args.block_size, args.residualizer)
 
-    result = aggregate(null_results, inj_results, meta)
+    result = aggregate(null_results, inj_results, meta, diag_results)
     payload = json.dumps(result, indent=2, ensure_ascii=True) + "\n"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(payload.encode("ascii"))
@@ -578,7 +783,13 @@ def main() -> None:
         write_report(report_path, result, null_results)
         print(f"Wrote report {report_path}")
 
-    print(f"Verdict: {result['verdict']} | fallback: {result['fallback_activated']}")
+    print(
+        f"Verdict: {result['verdict']} | fallback: {result['fallback_activated']} "
+        f"| escalation: {result.get('escalation_next')}"
+    )
+    if diag_results:
+        for name, d in diag_results.items():
+            print(f"  diag {name}: typeI={d['type_I_a05']:.3f} ks={d['ks_p']:.3f}")
     for band in BANDS:
         n2 = result["null_metrics"]["N2"][band]["residual"]
         i = result["injection"][band]
