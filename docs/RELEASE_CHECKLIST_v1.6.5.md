@@ -4,6 +4,54 @@
 **Branch:** `fix/dst-parser` (HEAD `441d65c`, pushed)
 **Corrected PDFs sent:** 2026-11-17 (main.pdf → editorial; Manuscript 2026SW005535)
 
+## ADDENDUM 2026-12-28 — resubmission gate verified against live Zenodo API
+
+The R-sprint (R1–R9, commits `cc02e59..33883b0` + docs `c23c815`/`7134409`/
+`6591cbe`) closed all audit items; RESPONSE_TO_EDITOR v2 (8 pp) and a cover
+letter are drafted (`docs/`). Before regenerating checksums, the live Zenodo
+state was verified via the API (2026-12-28):
+
+- **Code record:** latest version of concept 23285958 is **v1.6.4**
+  (version DOI 23895056, deposited 2026-11-02, zip md5 `a2cf3fa7...`) —
+  i.e. **pre-Dst-parser-fix code**. No v1.6.5 deposit exists. Item 1 below
+  (Code Availability pin v1.6.4 → v1.6.5) is therefore still open, and the
+  paper (main.tex:2272–2276) still cites the v1.6.4 version DOI.
+- **Data record:** v11 (version DOI 23802881, deposited 2026-10-30) contains
+  `unified.parquet` 3,829,807 bytes, md5 `20720e55fd841f9df999a82341a7dbf0`.
+  The local post-fix parquet is 3,830,053 bytes, md5
+  `fb234b6cd08ce664b6775f4bc18db616` (Dst min −406 nT = post-fix parser;
+  17,739 Dst rows incl. the held-out window; 13,152 is the matched
+  18-month-window count). **Size and md5 differ → v11 is the pre-fix
+  parquet.** Item 2 below (new data-version DOI for the corrected parquet)
+  is confirmed OPEN: the paper's Data Availability cites data that cannot
+  reproduce its own Table 5.
+
+**Revised release sequence for the resubmission** (supersedes the 2026-11-18
+order only in that the DOI-dependent paper edits now have a defined trigger):
+
+1. **User (manual, Zenodo UI):** deposit (a) the corrected dataset as a new
+   version of record 23285958 (post-fix `unified.parquet` + checksums) and
+   (b) code **v1.6.5** from the final pre-DOI-edit tree; record both new
+   version DOIs.
+2. **Paper edits:** Data Availability → new data version DOI (item 2);
+   Code Availability → tag v1.6.5 + new code version DOI (item 1);
+   Table 2 Dst-row retrieval date (item 3); decide CITATION.cff version
+   field (currently 1.6.4; R8 decision was "describes the deposit" —
+   re-decide for the v1.6.5 deposit).
+3. **Rebuild PDFs** from the final source (0 errors / 0 undefined refs).
+4. **Regenerate `checksums_v1.6.5.txt`** — LAST step, pinning the final PDF
+   bytes + tracked files (the existing file is the 2026-11-18 round and pins
+   the now-stale November PDFs; do not ship it as-is).
+5. **Commit** (source + checksums + docs), **merge to `main` after human
+   review**, **tag `v1.6.5`**, GitHub Release (PDFs + checksums as assets),
+   Zenodo verification by download + md5.
+6. **Resubmission** (user): RESPONSE_TO_EDITOR v2 + cover letter + marked
+   copy (latexdiff vs tag v1.6.4).
+
+Do NOT tag or regenerate checksums before step 2 completes — the checksums
+would pin a paper whose DOI citations are about to change (the exact
+stale-checksum failure mode recorded in AGENTS.md).
+
 ## GATE — do not tag / do not touch Zenodo yet
 
 Wait for the Space Weather editor to confirm that the corrected PDFs are in the
