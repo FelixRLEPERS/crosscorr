@@ -255,7 +255,9 @@ R2b-i-a: block 24/48/112 — все FAIL (0.077–0.097). Эпизод ~13h ко
 После фиксации этого draft завершился R2b-ii (`audit/R2B_II_REPORT.md`):
 primary drop_cf_adj = −27.4/−24.2/−29.2% (20m/40m/15m), все p на честном
 полу 2e-5; held-out frozen — все 3 значимы с честными p (15m p=1.2e-3);
-trend mixed (40m episode-level p=0.168 не значим). **Синтетическая
+trend на primary-базисе (R4, `audit/R4_trend_primary_2026-12-28.json`):
+20m/40m значимы (p=0.014/0.024), 15m не значим (p=0.055), slope и
+Спирмен согласны на всех трёх. **Синтетическая
 инъекционная attenuation (0.70–0.80, in-sample) на реальных данных НЕ
 материлизовалась: cf-adjusted ≈ raw** (−27.4/−24.2/−29.2 vs
 −23.9/−22.5/−30.1). Интерпретация: cell-mean absorption в реальных бурях
@@ -264,6 +266,15 @@ trend mixed (40m episode-level p=0.168 не значим). **Синтетиче�
 в Position paper только финальные числа из `audit/R2B_II_REPORT.md`.
 
 ## 6. Ограничения и open questions
+
+**Aristotelian-наблюдение из R4 (тренд):** temporal trend был
+basis-dependent round3 vs primary — но не из-за реального расхождения:
+round3 был underpowered (58 эпизодов) и внутренне несогласован
+(Spearman vs slope расходились на 40m/15m); primary (76 эпизодных
+юнитов) разрешает оба, давая чистый частотный порядок (20m/40m sig,
+15m not sig, slope согласен). Урок: «глобальные» (small-N, mixed-basis)
+«фичи» могут быть power-limited артефактами; локальная структура
+(slope=Spearman на proper-power базе) — надёжный сигнал.
 
 **Ограничения:**
 - Один физический домен (геомагнитные бури); обобщение — open.

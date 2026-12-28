@@ -1,0 +1,114 @@
+{
+  "config": {
+    "residualizer": "crossfit_quiet_cell_baseline (leave-one-month-out hour x dow shape from other months' QUIET epochs + own-month quiet level)",
+    "perm_design": "episode (whole gap+episode units shuffled among fixed slots)",
+    "n_perm_trend": 20000,
+    "seed": 42,
+    "seed_note": "fresh default_rng(seed) per test",
+    "add_one": true,
+    "period": "2024-04-01 .. 2025-09-30",
+    "flare_filter": {
+      "threshold_w_m2": 1e-05,
+      "n_hours_excluded": 1325
+    },
+    "norm_tx": true,
+    "kp_masks": "storm kp>=5, quiet kp<3",
+    "basis": "primary paper basis (same as R2b-ii primary_kp/pairwise); trend construction identical to r2b_ii run_trend (method-only basis change)",
+    "purpose": "R4 sensitivity: check the paper's trend claim for basis-dependence vs the round3 basis (58 episodes, raw flare-included)",
+    "decision_fork": "agrees (20m/15m sig, 40m not sig) -> artifact-only sensitivity; contradicts -> STOP, discuss paper claim",
+    "prereg_ref": "docs/R2B_PREREG.md",
+    "session_go": "2026-12-28 (user GO on (b) primary-basis trend sensitivity)",
+    "anchor_source": "audit\\R2b_ii_paper_numbers_2026-12-28.json",
+    "generated": "2026-12-28T14:05:57+00:00",
+    "script": "scripts/r4_trend_primary.py",
+    "script_sha256": "3ec3d317c4e07d8f6955f8d82da404f3d7fdd6251c1286dfe11a57d57c71e569",
+    "sha256_inputs": {
+      "unified_parquet": "2eeb6cbf7f572787f809f716e1c326690d78a48135d8efcc571ab38ba36601d8"
+    }
+  },
+  "trend_primary": {
+    "20m": {
+      "basis": "primary (norm-tx, flare-free; paper basis)",
+      "N": 3920,
+      "N_storm": 169,
+      "N_quiet": 2738,
+      "N_episode_units": 76,
+      "slope_spots_per_bin": -10.7744,
+      "p_episode_perm": 0.0039498,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 59,
+        "rho": -0.324,
+        "p_perm": 0.01364932
+      },
+      "note": "slope on norm-tx flare-free values; units are spots/tx per bin"
+    },
+    "40m": {
+      "basis": "primary (norm-tx, flare-free; paper basis)",
+      "N": 3920,
+      "N_storm": 169,
+      "N_quiet": 2738,
+      "N_episode_units": 76,
+      "slope_spots_per_bin": -14.3608,
+      "p_episode_perm": 0.00049998,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 59,
+        "rho": -0.294,
+        "p_perm": 0.02434878
+      },
+      "note": "slope on norm-tx flare-free values; units are spots/tx per bin"
+    },
+    "15m": {
+      "basis": "primary (norm-tx, flare-free; paper basis)",
+      "N": 3920,
+      "N_storm": 169,
+      "N_quiet": 2738,
+      "N_episode_units": 76,
+      "slope_spots_per_bin": -3.6702,
+      "p_episode_perm": 0.10269487,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 59,
+        "rho": -0.252,
+        "p_perm": 0.05494725
+      },
+      "note": "slope on norm-tx flare-free values; units are spots/tx per bin"
+    }
+  },
+  "round3_basis_reference": {
+    "20m": {
+      "basis": "round3 (raw counts, no flare filter)",
+      "slope_spots_per_bin": -8390.4,
+      "p_episode_perm": 0.0080496,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 58,
+        "rho": -0.326,
+        "p_perm": 0.01264937
+      }
+    },
+    "40m": {
+      "basis": "round3 (raw counts, no flare filter)",
+      "slope_spots_per_bin": -6844.4,
+      "p_episode_perm": 0.00244988,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 58,
+        "rho": -0.183,
+        "p_perm": 0.16824159
+      }
+    },
+    "15m": {
+      "basis": "round3 (raw counts, no flare filter)",
+      "slope_spots_per_bin": -1406.6,
+      "p_episode_perm": 0.10784461,
+      "n_perm": 20000,
+      "episode_spearman": {
+        "n_episodes": 58,
+        "rho": -0.296,
+        "p_perm": 0.02479876
+      }
+    }
+  }
+}

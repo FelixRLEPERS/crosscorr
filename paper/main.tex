@@ -51,8 +51,8 @@
 	storm intensity
 	($\sim$\SI{-18}{\percent} at $Kp$ 5--6 to $\sim$\SI{-43}{\percent} at
 	$Kp \ge 6$ on 20/40\,m; episode-level Spearman trend significant for
-	20\,m and 15\,m, $p = 0.013$ and $0.025$, not significant for 40\,m,
-	$p = 0.168$) and with latitude (\SI{-72.7}{\percent} auroral vs.\
+	20\,m and 40\,m, $p = 0.014$ and $0.024$, not significant for 15\,m,
+	$p = 0.055$) and with latitude (\SI{-72.7}{\percent} auroral vs.\
 	\SI{-12.8}{\percent} equatorial, $5.7\times$), and replicates in direction
 	on an independent held-out period (January--March 2026;
 	covariate-adjusted \SIrange{19}{23}{\percent}). Frequency and UT-window
@@ -825,14 +825,21 @@ The drop approximately doubles from $Kp = 5\text{--}6$
 for 20\,m and 40\,m. At $Kp \ge 7$, the reduction reaches
 \SIrange{52}{59}{\percent} across all bands---severe but not at blackout
 levels ($\SI{100}{\percent}$ loss). An episode-level trend test across
-the three storm bins (58 episodes; ordinal slope on $Kp$ scores
-0/1/2) gives Spearman $\rho = -0.326$ ($p = 0.013$) for 20\,m,
-$-0.296$ ($p = 0.025$) for 15\,m and $-0.183$ ($p = 0.168$) for 40\,m:
-the trend is significant for 20\,m and 15\,m but not for 40\,m. The
-ordinal-slope variant agrees for 20\,m ($p = 8.1\times10^{-3}$) and
-40\,m ($p = 2.5\times10^{-3}$) but not for 15\,m ($p = 0.108$); the two
-statistics disagree at 40\,m and 15\,m, so the trend claim rests on the
-bands where both agree.
+the three storm bins on the primary flare-free basis (76 episode units;
+ordinal slope on $Kp$ scores 0/1/2 and episode-level Spearman, both on
+cross-fitted residuals with episode permutation) gives Spearman
+$\rho = -0.324$ ($p = 0.014$) for 20\,m, $-0.294$ ($p = 0.024$) for
+40\,m and $-0.252$ ($p = 0.055$) for 15\,m: the trend is significant
+for 20\,m and 40\,m but not for 15\,m. The ordinal-slope variant agrees
+for all three bands ($p = 4.0\times10^{-3}$, $5.0\times10^{-4}$ and
+$0.103$). An earlier round3-basis trend (58 episodes; raw counts with
+flare hours included) gave 20\,m $p = 0.013$, 15\,m $p = 0.025$ and
+40\,m $p = 0.168$, with the slope and Spearman statistics disagreeing
+at 40\,m and 15\,m; the non-significant 40\,m result there reflected
+insufficient power on the round3 basis (58 episodes), and the
+significant 15\,m result was Spearman-only (slope $p = 0.108$). The
+round3 trend numbers are superseded; the primary basis is reported
+here.
 
 The scale-dependence is supported by pairwise episode-level permutation tests between
 $Kp$ bins (all 9 combinations; Table~\ref{tab:pairwise}). In the primary
@@ -843,12 +850,14 @@ $p = 4.4\times10^{-3}$; 40\,m $6\text{--}7$ vs $7+$, $p = 3.6\times10^{-3}$;
 included (198 epochs, sensitivity analysis), six of nine survive.
 Table~\ref{tab:pairwise} reports the flare-included sensitivity analysis,
 so its q-values ($p_{\text{FDR}}$ of the three exceptions: 0.063, 0.097,
-0.855) refer to that set. Two secondary claims do not survive the
-episode-level re-run: the pairwise 15\,m $Kp$ $5\text{--}6$ vs $7+$
+0.855) refer to that set. Two secondary claims are revised by the
+primary-basis re-run: the pairwise 15\,m $Kp$ $5\text{--}6$ vs $7+$
 contrast loses its nominal significance ($p = 0.038 \rightarrow 0.123$),
-and the 40\,m episode-level Spearman trend is not significant
-($p = 0.064 \rightarrow 0.168$); the BH-significant set of the primary
-pairwise family is unchanged (3/9). The individual high-$Kp$
+and the 15\,m trend claim is withdrawn (primary-basis $p = 0.055$; the
+earlier significant round3 result was Spearman-only); conversely, the
+40\,m trend regains significance on the primary basis ($p = 0.024$;
+the round3 $p = 0.168$ was power-limited); the BH-significant set of
+the primary pairwise family is unchanged (3/9). The individual high-$Kp$
 contrasts are therefore not all resolved, and the highest bin
 contains only 12 independent episodes. A leave-one-episode-out jackknife preserves the
 ordering of the three bin drops in all 58 replicates for every band
@@ -1608,7 +1617,7 @@ establishing a unique mechanism attribution.
 	      (audit artifact \texttt{R2B\_B\_EPISODE\_2026-12-28}). The test
 	      is therefore conservative: $p$-values at the permutation floor
 	      are honest lower bounds, and non-significance under this design
-	      (e.g.\ the 40\,m trend) is not evidence of absence.
+	      (e.g.\ the 15\,m trend) is not evidence of absence.
 	\item \textbf{One sampled hour per $Kp$ epoch (latitude analysis):}
 	      The $Kp$ join of the latitude-group analysis samples one hour
 	      per 3-hour epoch (the hour of the $Kp$ timestamp), yielding 169
@@ -1684,11 +1693,11 @@ establishing a unique mechanism attribution.
 	      maps was not performed and remains future work.
 	\item \textbf{Episode-level power:} The 198 storm epochs correspond to
 	      58 episodes; the $Kp \ge 7$ bin contains 12 episodes. The
-	      episode-level Spearman trend is not significant for 40\,m
-	      ($p = 0.168$), and the 15\,m $5\text{--}6$ vs $\ge 7$ pairwise
-	      contrast is no longer nominally significant ($p = 0.123$;
-	      previously $0.038$). The gradient should be treated as suggestive at the
-	      highest $Kp$.
+	      episode-level trend is not significant for 15\,m on the
+	      primary basis ($p = 0.055$; slope $p = 0.103$), and the 15\,m
+	      $5\text{--}6$ vs $\ge 7$ pairwise contrast is no longer
+	      nominally significant ($p = 0.123$; previously $0.038$). The
+	      gradient should be treated as suggestive at the highest $Kp$.
 	\item \textbf{Frequency ordering:} The raw held-out ordering inverts:
 	      15\,m is the smallest drop (\SI{-22.1}{\percent}) and 40\,m the
 	      largest (\SI{-29.0}{\percent}). After adjustment 15\,m is again the
@@ -1741,8 +1750,9 @@ in WSPR spot density, with five principal conclusions:
 	      intensity: $\sim\SI{-18}{\percent}$ at $Kp = 5\text{--}6$,
 	      $\sim\SI{-34}{\percent}$ at $Kp = 6\text{--}7$, and
 	      $\sim\SI{-53}{\percent}$ at $Kp \ge 7$. The episode-level
-	      Spearman trend is significant for 20\,m and 15\,m
-	      ($p = 0.013$, $0.025$) but not for 40\,m ($p = 0.168$);
+	      Spearman trend is significant for 20\,m and 40\,m
+	      ($p = 0.014$, $0.024$) but not for 15\,m ($p = 0.055$), and
+	      the ordinal-slope test agrees for all three bands;
 	      three of nine pairwise contrasts survive Benjamini--Hochberg
 	      correction in the primary flare-free set (six of nine in the
 	      flare-included sensitivity set). The highest
