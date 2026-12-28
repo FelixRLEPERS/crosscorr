@@ -13,8 +13,11 @@ identifiers:
     value: 10.5281/zenodo.23285958
     description: "Concept DOI (all versions; resolves to latest release, v1.6.5 at resubmission)"
   - type: doi
-    value: 10.5281/zenodo.23802881
-    description: "Dataset snapshot (v11, pre-Dst-parser-fix; corrected re-deposit follows as a new version of this record)"
+    value: 10.5281/zenodo.25724437
+    description: "Dataset snapshot v12 (corrected Dst re-deposit; supersedes v11 10.5281/zenodo.23802881)"
+  - type: doi
+    value: 10.5281/zenodo.25723170
+    description: "Code archive v1.6.5 (version DOI of this release)"
 date-released: 2026-12-28
 url: "https://github.com/FelixRLEPERS/crosscorr"
 repository-code: "https://github.com/FelixRLEPERS/crosscorr"

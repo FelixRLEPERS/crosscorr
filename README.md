@@ -44,9 +44,9 @@ and replicated on a held-out period (Jan–Mar 2026).
 Preprint: [DOI: 10.5281/zenodo.23285958](https://doi.org/10.5281/zenodo.23285958)
 
 Code archive (v1.6.4): [concept DOI: 10.5281/zenodo.23285958](https://doi.org/10.5281/zenodo.23285958) (resolves to latest release)
-Dataset snapshot (v11): [DOI: 10.5281/zenodo.23802881](https://doi.org/10.5281/zenodo.23802881)
+Dataset snapshot (v12): [DOI: 10.5281/zenodo.25724437](https://doi.org/10.5281/zenodo.25724437)
 
-**Version mapping:** Manuscript (resubmission, ms. 2026SW005535, 2026-11-20) corresponds to code base tag `v1.6.4` plus the Dst parser correction (branch `fix/dst-parser`; Zenodo release pending) and dataset snapshot v11 (DOI: `10.5281/zenodo.23802881`). Concept DOI: `10.5281/zenodo.23285958` (resolves to latest release).
+**Version mapping:** Manuscript (resubmission, ms. 2026SW005535) corresponds to code tag `v1.6.5` (Zenodo version DOI `10.5281/zenodo.25723170`, incl. the Dst parser correction) and dataset snapshot v12 (DOI `10.5281/zenodo.25724437`, corrected Dst re-deposit superseding v11 `10.5281/zenodo.23802881`). Concept DOI: `10.5281/zenodo.23285958` (resolves to latest release).
 
 **Key findings (5 layers):**
 

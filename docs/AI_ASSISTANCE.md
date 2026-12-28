@@ -32,6 +32,30 @@ arithmetic or a spell-checker in writing.
 
 ## Session log
 
+### 2026-12-28 — Commit B: Zenodo deposits code v1.6.5 / data v12; DOI pins in paper EN+RU
+
+Release deposits created under concept DOI 23285958: code archive **v1.6.5**
+(version DOI 10.5281/zenodo.25723170, `git archive` of Commit A `ab4ac15`,
+zip md5 cdbd4daf..., 19,388,574 B) and dataset **v12** (version DOI
+10.5281/zenodo.25724437: corrected post-fix `unified.parquet`, md5
+fb234b6c..., 3,830,053 B + README + checksums.txt; supersedes v11
+10.5281/zenodo.23802881, whose parquet is pre-parser-fix). Pre-deploy gate
+passed before Publish: Table 5 anchors (matched 13,152 / storm 886 / quiet
+8,962 / excluded 3,304 / Dst min −406 nT) recomputed FROM the staged bytes;
+no untracked user files in the code archive; checksum files re-verified
+after re-extraction (report: `G:\OUTPUT\zenodo_v1.6.5\PRE_DEPLOY_VERIFICATION.txt`).
+
+Paper edits (AGU synchronous-disclosure rule applies to this entry): EN+RU
+Data Availability list and Code Availability paragraph now pin the new
+version DOIs (code tag v1.6.5; dataset v12, with v11 kept as the superseded
+historical version); Table 2 (tab:provenance) Dst row notes the 2026-11-17
+re-parse with the corrected WDC-Kyoto parser (v1.6.5) — Kp/WSPR rows left at
+7–8 Oct 2026 (not re-fetched). CITATION.cff identifiers updated (data v12 +
+code v1.6.5 version DOIs); README version-mapping paragraph updated. PDFs
+rebuilt EN+RU (0 errors / 0 undefined refs); `checksums_v1.6.5.txt`
+regenerated AFTER the rebuild (the November file pinned stale PDFs).
+Human actions: Zenodo deposits published via UI; both API tokens revoked.
+
 ### 2026-12-28 — R9 (MINOR-7 closure): NB GLM clustering documentation + sensitivity; Dst dow-sensitivity; long-path bins fix
 
 Trigger: external audit 2026-12-28 MINOR-7 (three sub-items) + session GO on the expanded R9 scope. Stop-rule declared BEFORE execution: if the wild cluster bootstrap changed the significance zone of any cited NB GLM result, the paper would NOT be updated silently — STOP and report. Outcome: zones unchanged in all six cited results, so the robustness result went into the appendix per the rule.

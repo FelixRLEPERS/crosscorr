@@ -219,7 +219,8 @@ download dates and freeze status are listed in Table~\ref{tab:provenance}.
 		Apr 2024 -- Sep 2025; Jan -- Mar 2026 (no $Kp$ data Oct -- Dec 2025) &
 		7--8 Oct 2026 & unified parquet; frozen \\
 		$Dst$ index & WDC Kyoto provisional, hourly,
-		Apr 2024 -- Sep 2025 & 7--8 Oct 2026 & unified parquet; frozen \\
+		Apr 2024 -- Sep 2025 & 7--8 Oct 2026 (re-parsed
+		17 Nov 2026, corrected parser, v1.6.5) & unified parquet; frozen \\
 		Held-out WSPR & Hourly aggregates, Jan -- Mar 2026 &
 		8 Oct 2026 (archived snapshot); 15 Oct 2026 (live
 		re-download, reported here) & Frozen per-band parquet extracts in
@@ -2248,7 +2249,8 @@ All data used in this study are publicly available:
 	      (\url{http://wdc.kugi.kyoto-u.ac.jp/dst_provisional/}).
 	\item Unified parquet dataset: Zenodo
 	      \citep{crosscorr_data}, archived at
-	      \url{https://doi.org/10.5281/zenodo.23802881}; analysis scripts
+	      \url{https://doi.org/10.5281/zenodo.25724437} (v12, corrected
+	      Dst re-deposit); analysis scripts
 	      (concept DOI): \url{https://doi.org/10.5281/zenodo.23285958}.
 	\item Round-3 uncertainty and sensitivity artifacts in the code
 	      repository: \path{results/round3_*.json},
@@ -2270,14 +2272,15 @@ delayed-upload effects.
 All analysis code is available at
 \url{https://github.com/FelixRLEPERS/crosscorr}
 under the MIT license \citep{crosscorr_code}. The exact version used for the
-core analysis is tag \texttt{v1.6.4} of that repository (version DOI
-\url{https://doi.org/10.5281/zenodo.23895056}); the concept DOI
+core analysis is tag \texttt{v1.6.5} of that repository (version DOI
+\url{https://doi.org/10.5281/zenodo.25723170}); the concept DOI
 \url{https://doi.org/10.5281/zenodo.23285958} resolves to the latest
-release (v1.6.4 at the time of submission). The dataset snapshot is
+release (v1.6.5 at the time of resubmission). The dataset snapshot is
 archived at
-\url{https://doi.org/10.5281/zenodo.23802881} (version DOI of the
-v1.5.0 data record; that record contains data files only and no source
-code). The round-3 sensitivity scripts and results are included in
+\url{https://doi.org/10.5281/zenodo.25724437} (version DOI of the
+v12 data record, a corrected Dst re-deposit superseding v11
+\url{https://doi.org/10.5281/zenodo.23802881}; that record contains
+data files only and no source code). The round-3 sensitivity scripts and results are included in
 the repository at the revision accompanying this manuscript; the
 v1.4.0 version DOI was
 \url{https://doi.org/10.5281/zenodo.23495246}. The repository includes:
