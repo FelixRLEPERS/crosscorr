@@ -32,6 +32,16 @@ arithmetic or a spell-checker in writing.
 
 ## Session log
 
+### 2026-12-28 — R8 tier 2 (MINOR-1/2/6): 103.2× removed; "stable" qualified to 20/40m; README honesty fixes
+
+Trigger: R8 list tier 2 from the session GO (external audit 2026-12-28 MINOR-1/MINOR-2/MINOR-6).
+
+1. **MINOR-1 (paper, §4.7 latitude):** "i.e. a ratio of $103.2\times$" removed — the ratio divided a significant numerator (auroral −82.6%) by a not-significant near-zero denominator (low-latitude −0.8%, p = 7.8×10⁻²): false precision. Replaced with "the low-latitude cell is consistent with zero; no ratio is quoted between the two because the low-latitude denominator is not significantly different from zero."
+2. **MINOR-2 (paper, 9 sites):** the blanket "percentage drops remain the more stable metric" claim is now qualified to 20/40m — the 15m drop is not stable across periods (−38.7% training → −22.1% Jan–Mar → −10.0% extended; the audit notes the extended ratio CI excludes 1). Sites: plain-language summary, intro contribution 4, fig:baseline caption, tab:baseline caption, §4.6, §5.3 item 1 (rewritten with the 15m numbers + sporadic-E note), §5.3 item 2, Limitations "Archive vs live" item, Conclusions. The Conclusions "six of nine" pairwise framing was already qualified (3/9 primary first, 6/9 labelled flare-included sensitivity) — no change.
+3. **MINOR-6 (README):** (a) Quick Start step 4 now runs `--norm-tx --out results/perm_test_18mo_3band_norm_tx.json` — the headline metric (spots per active transmitter); the bare command produced the raw-count variant (−25.5/−25.3/−36.8), not the manuscript headline (−23.9/−22.5/−30.1). Iteration count fixed "5000" → 50000 (script constant `N_ITER = 50000`; the FDR-README was fixed in v1.6.4, the main README was missed). (b) Reproducibility bullet adds the `--norm-tx` caveat. (c) Mantel claim "slope < 0 (close detectors correlate more)" → "Mantel r = −0.19, p = 0.12 — negative sign, not significant" (verified vs `results/mantel_result.csv`: r = −0.1888, p = 0.1176, 9999 permutations). (d) "Independent audit ✅ ... external LLM audit" → "AI-assisted internal review ... not a substitute for independent scientific peer review" (status table + results checklist).
+4. **Verification:** `check_paper_numbers.py` clean (52 entries, 3 layers); PDF rebuilt (40 pp, 0 errors / 0 undefined refs); pytest 403 passed; no CJK in edited files; README minus signs consistent with the file's existing UTF-8 (U+2212, 25 pre-existing).
+5. **Note:** the −38.7% literal added in §5.3 item 1 stays hard-coded — training-period raw drops (tab:main cells) are outside the R7 map scope (session decision), and the same literal already occurs hard-coded in the ordering-inversion paragraph.
+
 ### 2026-12-28 — R8 tier 1 (MAJOR-3 closure): held-out raw p + archive-vs-live side-by-side table; numbers-map extended to 52
 
 Trigger: external audit 2026-12-28 MAJOR-3 ("raw+residual p side by side for held-out; archive-vs-live table in main text"). Session GO 2026-12-28 on the prioritized R8 list; tier 1 = R8-1 (raw held-out p) + R8-2 (archive-vs-live side-by-side).

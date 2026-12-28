@@ -80,7 +80,8 @@ frequency, while the effect in the 0--6 UTC window on the lowest band is
 consistent with particle-driven absorption. Because the network keeps
 growing, the absolute number of lost signals may grow with the network,
 but current uncertainty is large; percentage drops remain the more stable
-monitoring metric. Volunteer radio data can therefore
+monitoring metric on the 20 and 40 m bands, while the 15 m drop varies
+seasonally. Volunteer radio data can therefore
 serve as a low-cost, globally distributed sensor of space-weather
 effects on radio propagation.
 
@@ -161,7 +162,8 @@ In this paper, we address these gaps with five contributions:
 	      95\% CI [0.65, 2.33] is compatible with both proportional growth
 	      and invariance; we therefore treat the absolute loss as compatible
 	      with network-related scaling but not conclusively established,
-	      while percentage drops remain the more stable metric;
+	      while percentage drops remain the more stable metric for
+	      20/40\,m (the 15\,m drop varies seasonally);
 	\item A UT-window asymmetry consistent with intermittent auroral and
 	      polar cap absorption during storms.
 \end{enumerate}
@@ -1245,7 +1247,8 @@ requires a longer replication window spanning multiple seasons.
 		[0.65, 2.33]); the point estimate exceeds the expected scaling
 		($\approx$1.35) from the $\SI{+35}{\percent}$ quiet-baseline
 		growth, but the wide CI is compatible with both proportional growth
-		and invariance; percentage drops remain the more stable metric.}
+		and invariance; percentage drops on 20/40\,m remain the more
+		stable metric.}
 	\label{fig:baseline}
 \end{figure}
 
@@ -1270,7 +1273,7 @@ the training and held-out periods.
 		($\approx$1.35) from the $\SI{+35}{\percent}$ quiet-baseline
 		growth, but the wide ratio CI is compatible with both proportional
 		growth and invariance.
-		Percentage drops remain the more stable metric.\protect\footnotemark{}}
+		Percentage drops on 20/40\,m remain the more stable metric.\protect\footnotemark{}}
 	\label{tab:baseline}
 	\begin{tabular}{lccc}
 		\toprule
@@ -1327,7 +1330,8 @@ compatible with both proportional growth and invariance (it also
 includes unity, so strict invariance cannot be excluded either).
 We therefore treat the absolute loss as compatible with network-related
 scaling but not conclusively established, and note that percentage drops
-remain the more stable metric for cross-period comparisons.
+on 20/40\,m remain the more stable metric for cross-period comparisons;
+the 15\,m drop is seasonally variable (Limitations).
 Distinguishing (i) from (ii) would require a frozen data snapshot at
 analysis time, which was not preserved for the original held-out period.
 
@@ -1355,9 +1359,11 @@ epochs ($Kp \ge 5$): the time-normalized drop per active transmitter is
 over 40/20/15\,m; high/low ratio $5.7\times$; $p \le 5 \times 10^{-5}$;
 see Table~\ref{tab:spatial}). The gradient steepens with frequency: at 15\,m the auroral drop
 reaches \SI{-82.6}{\percent} while the
-low-latitude cell is near zero (\SI{-0.8}{\percent},
-$p = 7.8 \times 10^{-2}$), i.e. a ratio of $103.2\times$,
-consistent with trans-auroral path geometry and negative storm-phase
+low-latitude cell is consistent with zero (\SI{-0.8}{\percent},
+$p = 7.8 \times 10^{-2}$); no ratio is quoted between the two because
+the low-latitude denominator is not significantly different from zero.
+The steepening is consistent with trans-auroral path geometry and
+negative storm-phase
 $F2$ depletion. Block-permutation tests (20\,000 iterations, add-one correction; normalization and
 block-size sensitivity in Section~\ref{sec:dropnorm}) are significant in eight of the nine band $\times$ latitude cells
 ($p \le 1.8 \times 10^{-2}$; seven of nine at the floor); the low-latitude
@@ -1532,18 +1538,25 @@ treated as indicative.
 The absolute-loss comparison across training and held-out periods (Section~\ref{sec:invariant}) has direct implications for operational HF propagation monitoring:
 
 \begin{enumerate}
-	\item \textbf{Percentage metrics are relatively stable:} Percentage-based
-	      metrics remain relatively stable when the network size changes
-	      over time, because both numerator and denominator scale
-	      proportionally. Absolute spot loss per hour, in contrast, may
-	      scale with the network and should not be assumed stable across
-	      periods without periodic re-validation (see next item).
+	\item \textbf{Percentage metrics are relatively stable on 20/40\,m:} Percentage-based
+	      metrics on the 20 and 40\,m bands remain relatively stable when
+	      the network size changes over time, because both numerator and
+	      denominator scale proportionally; the 15\,m drop does not --- it
+	      weakens from \SI{-38.7}{\percent} in training to
+	      \SI{\numHeldoutDropFifteenMFrozen}{\percent} in the
+	      January--March replication and
+	      \SI{\numHeldoutDropFifteenMExtended}{\percent} in the extended
+	      window, consistent with seasonal sporadic-E contamination
+	      (see the Extended held-out window item in Limitations). Absolute spot loss per
+	      hour, in contrast, may scale with the network and should not be
+	      assumed stable across periods without periodic re-validation
+	      (see next item).
 	\item \textbf{Metric stability caveat:} The updated held-out download
 	      gives a 40\,m ratio of 1.44 (95\% CI [0.65, 2.33]). This point
 	      estimate exceeds the $\approx$1.35 expected from the
 	      $\SI{+35}{\percent}$ quiet-baseline growth, but the wide interval
 	      is compatible with both proportional scaling and invariance.
-	      Percentage drops remain the more stable metric, and absolute loss
+	      Percentage drops on 20/40\,m remain the more stable metric, and absolute loss
 	      should be re-validated periodically over multi-year network growth.
 	\item \textbf{Band-dependent thresholds:} On 20\,m and 40\,m,
 	      $Kp \ge 6$ is required for substantial disruption; on 15\,m,
@@ -1738,7 +1751,8 @@ establishing a unique mechanism attribution.
 	      not conclusively established: the point estimate 1.44 exceeds the
 	      $\approx$1.35 expected from the $\SI{+35}{\percent}$ quiet-baseline
 	      growth, but the wide CI is compatible with both proportional growth
-	      and invariance. Percentage drops remain the more stable metric. Archival reproduction of the initial snapshot-based
+	      and invariance. Percentage drops on 20/40\,m remain the more
+	      stable metric. Archival reproduction of the initial snapshot-based
 	      numbers is available at the v1.1.0 release tag; the present
 	      manuscript uses the live re-download (tag v1.5.0).
 	\item \textbf{Covariate adjustment and model dependence:} Raw drops are
@@ -1850,8 +1864,8 @@ in WSPR spot density, with five principal conclusions:
 	      $\SI{+35}{\percent}$ quiet-baseline growth, but the wide interval
 	      is compatible with both proportional growth and invariance; the
 	      absolute loss is therefore compatible with network-related scaling
-	      but not conclusively established. Percentage drops remain the more
-	      stable metric.
+	      but not conclusively established. Percentage drops on 20/40\,m
+	      remain the more stable metric.
 	\item \textbf{Dual mechanism (training period; seasonal replication
 	      pending):} The frequency dependence and UT-window asymmetry are
 	      consistent with two mechanisms: MUF reduction (dominating 15\,m)

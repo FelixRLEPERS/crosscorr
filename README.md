@@ -106,7 +106,7 @@ Final manuscript figures ([`paper/figures/`](paper/figures/)):
 | Dst parser correction | ✅ Parser fixed, statistics rerun (commit `74ed959`, v1.6.5); correction note: [`docs/CORRECTION_NOTE_2026-11-17.md`](docs/CORRECTION_NOTE_2026-11-17.md) |
 | CI | ✅ Blocking (ruff, mypy, pytest) |
 | Tests | ✅ 369 passed |
-| Independent audit | ✅ Qwen 3.8 27B + external LLM audit |
+| AI-assisted internal review | ✅ Qwen 3.8 27B + external LLM review (not a substitute for independent scientific peer review) |
 | Independent replication | ✅ Primary hypothesis + scale-dependence confirmed (Jan–Mar 2026) |
 | Q1 narrative audit | ✅ 7-point consistency review closed (commits `cba17ab`, `1bac504`) |
 | HamSCI community review | ✅ G. Griffiths (G3ZIL) critique addressed — 15 comments triaged, 8 sub-rows fixed (`3f68d55`) |
@@ -168,8 +168,11 @@ python data/scripts/unify_schema.py
 python scripts/eda_6mo_3band.py
 python scripts/eda_18mo_3band.py
 
-# 4. Statistical test (block permutation, 5000 iter)
-python scripts/perm_test_18mo_3band.py
+# 4. Statistical test - headline metric: spots per active transmitter
+#    (--norm-tx; 50000 block permutations). Without the flag the script
+#    reports raw-count drops (a sensitivity variant), not the manuscript
+#    headline.
+python scripts/perm_test_18mo_3band.py --norm-tx --out results/perm_test_18mo_3band_norm_tx.json
 ```
 
 Outputs land in `results/eda/` (plots) and `results/*.json` (numbers).
@@ -281,7 +284,8 @@ is reported as methodological contribution.
 - All data public: wspr.live + GFZ + Kyoto + NOAA + JPL.
 - All scripts deterministic (fixed RNG seeds).
 - Every result in `docs/first_result.md` is reproducible with
-  the 4 commands in Quick Start.
+  the 4 commands in Quick Start; the manuscript headline (spots per
+  active transmitter) additionally requires `--norm-tx` in step 4.
 - CI validates every commit (ruff, mypy, pytest — 369 tests).
 
 ---
@@ -290,13 +294,13 @@ is reported as methodological contribution.
 
 - [x] Synthetic benchmark: max-stat recovers injected lag
 - [x] Negative controls: ≤1 false positive (45 noise pairs)
-- [x] Distance-based analysis: slope < 0 (close detectors correlate more)
+- [x] Distance-based analysis: Mantel r = −0.19, p = 0.12 — negative sign, not significant (n.s.)
 - [x] **Real data: WSPR spots drop during geomagnetic storms** (scale-dependent, −18% to −59%)
 - [x] Confirmed by Kp AND Dst, all 4 seasons
 - [x] Independent replication on held-out period (Jan–Mar 2026)
 - [x] Absolute-loss stability not confirmed under live wspr.live re-download (40m ratio 1.44, outside training CI)
 - [x] MFDFA spectra across all detectors
-- [x] Independent audit passed (external LLM)
+- [x] AI-assisted internal review completed (external LLM + local model)
 
 ---
 
