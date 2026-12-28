@@ -110,9 +110,20 @@ CrossCorr — воспроизводимый научный артефакт д�
 | Запись | Version DOI | Статус |
 |---|---|---|
 | data v11 | 23802881 | published 2026-10-30, PRE-fix parquet (md5 `20720e55...`, 3 829 807 B) — historical |
-| data v12 (post-fix) | — | draft 23802881 создан API, metadata v12 применены; файлы НЕ загружены: унаследованные от v11 bucket'ы locked → DELETE + реинициализация (нужен свежий токен) или замена трёх файлов через UI; затем publish |
+| data v12 (post-fix) | **25724437** | published 2026-12-28 (новый PID через UI «New version», не draft 23802881; parquet md5 `fb234b6c...`, 3 830 053 B + README + checksums.txt; supersede v11). Остаток: discard same-PID edit draft на 23802881 в UI |
 | code v1.6.4 | 23895056 | published 2026-11-02, pre-Dst-fix — historical |
 | code v1.6.5 | **25723170** | published 2026-12-28 (zip 19 388 574 B, md5 `cdbd4daf...`; Commit A tree, CITATION.cff 1.6.5) |
+
+Статус релиза 2026-12-28 (вечер): merge `fix/dst-parser` → `main` (FF, 40+
+коммитов R-серии), tag `v1.6.5` → `dc40226` (тег перенесён один раз: после
+тега изменили `checksums_v1.6.5.txt` — 7 stale pins: 2 v2-DOI-правка
+`1092ed3`/`43c488b` + 5 CRLF→LF-нормализация при checkout main; грабля:
+checksums генерировать ПОСЛЕ всех правок дерева И после merge-normalization).
+GitHub Release 501260616 (5 assets: main.pdf, main_ru.pdf, checksums,
+RESPONSE_TO_EDITOR_v2, COVER_LETTER), verification download PASS (4 PDF-пина
++ checksums asset == repo-файл). Marked copy: `paper/main_marked_v1.6.5.tex`
+(latexdiff v1.6.4 → v1.6.5, 44 pp; PDF gitignored по конвенции). Остаток:
+resubmit (user): v2 + cover letter + marked copy.
 
 Правила цикла (детали механики — скилл `zenodo-deposit`):
 - **Pre-deploy gate до Publish:** якоря Table 5 пересчитать ИЗ стейдженных байт
