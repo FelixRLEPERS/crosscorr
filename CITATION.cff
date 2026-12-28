@@ -6,16 +6,16 @@ authors:
   - family-names: Petrov
     given-names: Makar
 title: "Scale-dependent WSPR response to geomagnetic storms: frequency dependence and network-size effects on absolute loss"
-version: 1.6.4
+version: 1.6.5
 doi: 10.5281/zenodo.23285958
 identifiers:
   - type: doi
     value: 10.5281/zenodo.23285958
-    description: "Concept DOI (all versions; resolves to latest release, v1.6.4 at time of submission)"
+    description: "Concept DOI (all versions; resolves to latest release, v1.6.5 at resubmission)"
   - type: doi
     value: 10.5281/zenodo.23802881
-    description: "Dataset snapshot (v11)"
-date-released: 2026-11-02
+    description: "Dataset snapshot (v11, pre-Dst-parser-fix; corrected re-deposit follows as a new version of this record)"
+date-released: 2026-12-28
 url: "https://github.com/FelixRLEPERS/crosscorr"
 repository-code: "https://github.com/FelixRLEPERS/crosscorr"
 license: MIT
