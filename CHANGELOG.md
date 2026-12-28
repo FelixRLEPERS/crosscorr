@@ -8,6 +8,7 @@
 ## [1.6.5] - Unreleased
 ### Fixed
 - 15m ratio-CI sign (R1, audit 2026-12-28 BLOCKER-1): ratio formed per iteration index from SIGNED bootstrap draws — no `abs()`, no positive-only filtering; sign-consistency guard added. `results/abs_loss_ratio_ci*.json` regenerated on frozen inputs; 15m ratio CI lower bound now < 0 in both windows ([−0.72, 1.56] Jan–Mar, [−0.64, 0.96] Jan–Jun). Tables `tab:baseline` / `tab:heldout_sensitivity` synced EN+RU. Component CIs (Table 10) unchanged within ±0.1 rounding.
+- max-stat lag attenuation (R1b, audit 2026-12-28 MAJOR): `crosscorr_lib/pairs.py` max-statistic now overlap-normalized (`T−|lag|`) inside a lag window `|lag| ≤ 0.2·T` (`DEFAULT_MAX_LAG_FRACTION`); lags outside the window are excluded. Deviation from the literal audit payload (full-range overlap normalization) — measured 2026-12-28: full-range null-stat is dominated by overlap≈1 lags (shared-signal p 0.0005→0.68, existing `test_pairs.py` regression); cap 0.5T leaves a fat null tail (pure-noise p=0.014); cap 0.2T measured shared p=0.0005 / noise p=0.464 / injected lag-200@T=2000 C=1.006. 8 regression tests (`tests/test_pairs_overlap.py`).
 
 ## [1.6.4] - 2026-11-02
 ### Fixed

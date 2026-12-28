@@ -46,6 +46,13 @@ from scipy.signal import lfilter
 
 from crosscorr_lib.analysis.surrogate import iaaft_surrogate  # noqa: F401
 
+# R1b (audit 2026-12-28): cap окна лагов для max-stat cross-correlation.
+# Overlap-нормировка (T-|lag|) применена ко всем лагам ломает детекцию:
+# null-stat доминируется лагами с overlap~1 (probe 2026-12-28). Замерено
+# (T=400, B=2000): cap 0.2T -> shared p=0.0005 / noise p=0.464; cap 0.5T
+# -> fat null tail (noise p=0.014). Решение пользователя 2026-12-28.
+DEFAULT_MAX_LAG_FRACTION = 0.2
+
 
 def _close_and_unlink(shm: shm_module.SharedMemory) -> None:
     """Release an owner handle and unlink even when close fails."""
@@ -120,7 +127,9 @@ def _make_surrogates(x: np.ndarray, method: str, B: int, seed: int) -> np.ndarra
     raise ValueError(f"Unknown method: {method!r}")
 
 
-def _batch_max_stat_corr(si: np.ndarray, sj: np.ndarray) -> np.ndarray:
+def _batch_max_stat_corr(
+    si: np.ndarray, sj: np.ndarray, max_lag_fraction: float = DEFAULT_MAX_LAG_FRACTION
+) -> np.ndarray:
     """Compute max-statistic correlation for B surrogates of two detectors.
 
     Uses FFT-based convolution (no loop over B). Both inputs are z-scored.
@@ -128,9 +137,12 @@ def _batch_max_stat_corr(si: np.ndarray, sj: np.ndarray) -> np.ndarray:
     Args:
         si: (B, T) surrogate samples for detector i.
         sj: (B, T) surrogate samples for detector j.
+        max_lag_fraction: lag window cap |lag| <= max_lag_fraction*T
+            (R1b, audit 2026-12-28). Beyond the window the overlap-normalized
+            statistic is dominated by overlap-instability noise in the null.
 
     Returns:
-        (B,) array of max(|corr|) values over all lags.
+        (B,) array of max(|corr|) values over lags inside the window.
     """
     B, T = si.shape
     EPS = 1e-12
@@ -153,15 +165,29 @@ def _batch_max_stat_corr(si: np.ndarray, sj: np.ndarray) -> np.ndarray:
     Fsj = np.fft.rfft(sj_z, n=n_fft, axis=1)
     cc = np.fft.irfft(Fsi * np.conj(Fsj), n=n_fft, axis=1)
 
-    # Circular shift to linear correlation: [(T-1) tail, T head] / T
-    cc = np.concatenate([cc[:, -(T - 1) :], cc[:, :T]], axis=1) / T
+    # Circular shift to linear correlation: [(T-1) tail, T head].
+    # R1b (audit 2026-12-28): overlap-norm (T-|lag|) В OKНЕ лагов
+    # |lag| <= max_lag_fraction*T. Лаги вне окна исключены из max-stat:
+    # при overlap~1 статистика вырождается в 1-2 произведения z-оценок,
+    # и null-распределение доминируется лагами у +-T (probe 2026-12-28:
+    # full-range norm роняла shared-signal p 0.0005 -> 0.68). Обсуждено
+    # с пользователем: отклонение от буквального audit payload — cap окна.
+    T = si.shape[1]
+    lags = np.arange(-(T - 1), T)
+    max_lag = max(0, int(T * max_lag_fraction))
+    keep = np.abs(lags) <= max_lag
+    overlap = T - np.abs(lags[keep])
+    cc = np.concatenate([cc[:, -(T - 1) :], cc[:, :T]], axis=1)
+    cc = cc[:, keep] / overlap[None, :]
 
     out = np.max(np.abs(cc), axis=1)
     out[degenerate[:, 0]] = 0.0
     return out
 
 
-def _max_stat_corr(x: np.ndarray, y: np.ndarray) -> float:
+def _max_stat_corr(
+    x: np.ndarray, y: np.ndarray, max_lag_fraction: float = DEFAULT_MAX_LAG_FRACTION
+) -> float:
     """Compute max absolute correlation over all lags for two scalar signals.
 
     Uses FFT-based convolution (O(T log T)) to match the batch version's scale.
@@ -169,9 +195,13 @@ def _max_stat_corr(x: np.ndarray, y: np.ndarray) -> float:
     Args:
         x: 1D array (T,).
         y: 1D array (T,).
+        max_lag_fraction: lag window cap |lag| <= max_lag_fraction*T
+            (R1b, audit 2026-12-28): overlap-normalized C_obs is computed
+            only inside this window; beyond it overlap instability dominates
+            the null distribution.
 
     Returns:
-        float: max(|corr|) over lag ∈ [-(T-1), T-1].
+        float: max(|corr|) over lag ∈ [-max_lag, max_lag].
     """
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
@@ -197,8 +227,16 @@ def _max_stat_corr(x: np.ndarray, y: np.ndarray) -> float:
     Fy = np.fft.rfft(y, n=n_fft)
     cc = np.fft.irfft(Fx * np.conj(Fy), n=n_fft)
 
-    # Circular shift to linear correlation: [(T-1) tail, T head] / T
-    cc = np.concatenate([cc[-(len(x) - 1) :], cc[: len(x)]]) / len(x)
+    # Circular shift to linear correlation: [(T-1) tail, T head].
+    # R1b (audit 2026-12-28): overlap-norm (T-|lag|) в OKНЕ лагов
+    # |lag| <= max_lag_fraction*T (cap согласован с _batch_max_stat_corr;
+    # lag 0 не задет, overlap = T в центре окна).
+    T = len(x)
+    lags = np.arange(-(T - 1), T)
+    max_lag = max(0, int(T * max_lag_fraction))
+    keep = np.abs(lags) <= max_lag
+    cc = np.concatenate([cc[-(T - 1) :], cc[:T]])
+    cc = cc[keep] / (T - np.abs(lags[keep]))
 
     return float(np.max(np.abs(cc)))
 
