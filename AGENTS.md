@@ -102,6 +102,34 @@ CrossCorr — воспроизводимый научный артефакт д�
 - Windows: см. `tests/test_shared_memory_cleanup.py` (shared_memory cleanup).
 - Held-out период (Jan–Mar 2026) содержит N_storm = 47 часов (frozen-экстракт 2026-10-15) / 70 (extended 2026h1, Jan–Jun) — статистическая мощность ограничена, это ожидаемо и признано в Limitations.
 
+## Zenodo-депозиты: цикл v1.6.5 (состояние 2026-12-28)
+
+Концепт-DOI кода+данных: **23285958**. Версии immutable; новые версии — только
+через «New version» / `POST /api/records/<pid>/draft`.
+
+| Запись | Version DOI | Статус |
+|---|---|---|
+| data v11 | 23802881 | published 2026-10-30, PRE-fix parquet (md5 `20720e55...`, 3 829 807 B) — historical |
+| data v12 (post-fix) | — | draft 23802881 создан API, metadata v12 применены; файлы НЕ загружены: унаследованные от v11 bucket'ы locked → DELETE + реинициализация (нужен свежий токен) или замена трёх файлов через UI; затем publish |
+| code v1.6.4 | 23895056 | published 2026-11-02, pre-Dst-fix — historical |
+| code v1.6.5 | **25723170** | published 2026-12-28 (zip 19 388 574 B, md5 `cdbd4daf...`; Commit A tree, CITATION.cff 1.6.5) |
+
+Правила цикла (детали механики — скилл `zenodo-deposit`):
+- **Pre-deploy gate до Publish:** якоря Table 5 пересчитать ИЗ стейдженных байт
+  (matched 13 152 / storm 886 / quiet 8 962 / excluded 3 304 / Dst min −406);
+  в archive не должно быть untracked-файлов пользователя; checksums
+  ре-верифицировать после re-extract. Скрипты: `%TEMP%\opencode\zenodo_stage.py`,
+  `zenodo_upload_bucket.py`, `zenodo_data_v12.py`.
+- После Publish: re-GET record, сверить md5/size; отозвать оба токена.
+- **Commit B** (после data-DOI): Data/Code Availability + Table 2 Dst-строка
+  (re-parse 17 Nov 2026, parser v1.6.5; строки Kp/WSPR НЕ трогать — не
+  перечитывались) + CITATION.cff version DOI + README.md:49 → rebuild PDF EN+RU
+  → `checksums_v1.6.5.txt` регенерировать ПОСЛЕДНИМ (старый файл от 2026-11-18
+  пинит ноябрьские PDF) → коммит → review → tag v1.6.5 → GitHub Release →
+  verification download → resubmit.
+- Токены Zenodo в чат не класть; только env `ZENODO_TOKEN`; засвеченные
+  отзывать сразу.
+
 ## Pre-commit hook (2026-10-12)
 Repo runs ruff + file hygiene on every CLI `git commit`.
 Setup after clone:
