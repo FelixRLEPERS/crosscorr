@@ -1,11 +1,16 @@
 # NOTE: This module is not part of the library API.
 # It is a standalone game component. See audit/STOP_DECISIONS.md (D6).
+#
+# DEMO- LABEL: CSV-входы ниже — демонстрационные фикстуры игрового режима
+# (не публикационные артефакты). Порождаемое повествование — педагогическая
+# демонстрация для 11-13 лет и НЕ является научным результатом проекта;
+# headline-числа статьи — в paper/main.tex и results/*.json.
 
 import pandas as pd
 
 from crosscorr_lib.narrator import speak
 
-# --- КОНСТАНТЫ ПУТЕЙ К ДАННЫМ ---
+# --- КОНСТАНТЫ ПУТЕЙ К ДАННЫМ (demo fixtures) ---
 # Cross-correlation results (новый формат: detector_1, detector_2, lag, ...)
 CC_CSV = "results/cross_correlation_pairs.csv"
 # Surrogate significant pairs (formatted by surrogate.py)
