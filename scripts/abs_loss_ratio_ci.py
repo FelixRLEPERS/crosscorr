@@ -13,8 +13,10 @@ results/heldout_3band_<band>_<src-suffix>.parquet.
 Block bootstrap: non-overlapping blocks of 24 epochs (72 h); 1000 resamples;
 seed 42; a fresh RNG(42) stream per series reproduces the component CIs of
 Table 10 of the manuscript exactly. Training and held-out are resampled
-independently; the ratio is formed per iteration index and the reported ratio
-CI is the percentile (2.5/97.5) interval of the bootstrap ratio distribution.
+independently; the ratio is formed per iteration index from SIGNED draws
+(no abs(), no positive-only filtering; R1 audit 2026-12-28 BLOCKER-1) and the
+reported ratio CI is the percentile (2.5/97.5) interval of the bootstrap
+ratio distribution.
 
 Output: results/abs_loss_ratio_ci.json (frozen Jan-Mar run, default) or
 results/abs_loss_ratio_ci_<src-suffix>.json (--src-suffix 2026h1 = Jan-Jun).
@@ -122,6 +124,52 @@ def bootstrap_losses(
     return out
 
 
+def ratio_ci_from_draws(
+    loss_train: np.ndarray,
+    loss_hold: np.ndarray,
+    point_train: float,
+    point_hold: float,
+    alpha: float = 0.05,
+) -> dict:
+    """Ratio CI per iteration index. NO abs(), NO positive-only filtering.
+
+    Отрицательные loss-draws — валидные bootstrap-исходы (CI числителя
+    пересекает 0, например 15m held-out). Обрезка/abs делает нижнюю границу
+    отношения ложно положительной (BLOCKER-1 аудита 2026-12-28):
+    ``np.abs(hd)/np.abs(tr)`` при CI числителя [-3738, +7171] давал
+    [0.0467, 1.5748] вместо обязательной отрицательной нижней границы.
+
+    Параметры
+    ---------
+    loss_train, loss_hold : signed bootstrap draws (quiet_boot - storm_boot),
+        выровненные по индексу итерации (одна и та же rng-последовательность).
+    point_train, point_hold : точечные оценки loss (для point-отношения).
+    alpha : уровень значимости (95% CI по умолчанию).
+
+    Возвращает
+    ----------
+    dict с ключами ``point``, ``ci95`` ([lo, hi], округл. до 4 знаков),
+    ``n_valid_resamples`` (число конечных отношений — ничего не отфильтровано,
+    кроме nan/inf от деления).
+    """
+    lt = np.asarray(loss_train, dtype=float)
+    lh = np.asarray(loss_hold, dtype=float)
+    if lt.shape != lh.shape:
+        raise ValueError("train/hold draws must be aligned per index")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = lh / lt  # знаменатель >0 w.h.p.; отрицательные r сохраняем
+    r = r[np.isfinite(r)]
+    lo, hi = np.percentile(r, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    # sign-consistency guard (ловит регрессию обрезки):
+    if np.percentile(lh, 2.5) < 0 and np.percentile(lt, 2.5) > 0 and lo >= 0:
+        raise AssertionError("ratio CI lower must be <0 when numerator CI crosses 0")
+    return {
+        "point": round(point_hold / point_train, 4),
+        "ci95": [round(float(lo), 4), round(float(hi), 4)],
+        "n_valid_resamples": int(r.size),
+    }
+
+
 def main() -> None:
     args = parse_args()
     src_suffix = args.src_suffix
@@ -159,13 +207,12 @@ def main() -> None:
 
         tr_dist = bootstrap_losses(tr_values, tr_states, np.random.default_rng(SEED))
         hd_dist = bootstrap_losses(hd_values, hd_states, np.random.default_rng(SEED))
-        ratio_dist = np.abs(hd_dist) / np.abs(tr_dist)
-        valid = ~np.isnan(ratio_dist)
-        ratio_valid = ratio_dist[valid]
+        # R1 (audit 2026-12-28 BLOCKER-1): ratio из signed draws, без abs() и
+        # без фильтра loss>0; component-бутстрап выше не тронут (Table 10).
+        ratio = ratio_ci_from_draws(tr_dist, hd_dist, tr_loss, hd_loss)
 
         tr_ci = np.percentile(tr_dist[~np.isnan(tr_dist)], [2.5, 97.5])
         hd_ci = np.percentile(hd_dist[~np.isnan(hd_dist)], [2.5, 97.5])
-        ratio_ci = np.percentile(ratio_valid, [2.5, 97.5])
 
         results["bands"][band] = {
             "training": {
@@ -182,9 +229,9 @@ def main() -> None:
             "quiet_mean_heldout": round(hd_quiet, 1),
             "expected_ratio_from_quiet_growth": round(hd_quiet / tr_quiet, 4),
             "ratio": {
-                "point": round(hd_loss / tr_loss, 4),
-                "ci95": [round(float(ratio_ci[0]), 4), round(float(ratio_ci[1]), 4)],
-                "n_valid_resamples": int(valid.sum()),
+                "point": ratio["point"],
+                "ci95": ratio["ci95"],
+                "n_valid_resamples": ratio["n_valid_resamples"],
             },
         }
         b = results["bands"][band]
