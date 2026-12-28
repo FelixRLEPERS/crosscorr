@@ -32,6 +32,16 @@ arithmetic or a spell-checker in writing.
 
 ## Session log
 
+### 2026-12-28 — R1: signed ratio CI (external-audit BLOCKER-1); regenerated JSONs + EN/RU table sync
+
+Trigger: external audit `audit/AUDIT_2026-12-28_external_qwen4.md` (verification: `audit/AUDIT_2026-12-28_verification.md`) BLOCKER-1 — `scripts/abs_loss_ratio_ci.py` formed the ratio as `np.abs(hd)/np.abs(tr)`, so the 15m ratio-CI lower bound was falsely positive ([0.05, 1.57] Jan–Mar; [0.02, 0.98] Jan–Jun) although the numerator CI crosses 0 (frozen held-out 15m CI [−3738, +7171] spots/h). All work on branch `fix/dst-parser`.
+
+1. **Fix (commit `cc02e59`):** new `ratio_ci_from_draws()` forms the ratio per iteration index from signed draws (no `abs()`, no positive-only filtering) plus a sign-consistency guard (raises if the numerator CI crosses 0, the denominator CI is positive, and the ratio lower bound is ≥ 0). The component bootstrap is untouched and reproduces Table 10 within ±0.1 rounding. Four regression tests (`tests/test_abs_loss_ratio_ci.py`); `scripts/__init__.py` added so tests can import the script (packaging unaffected — setuptools excludes `scripts*`).
+2. **Regeneration on frozen inputs:** `results/abs_loss_ratio_ci.json` (Jan–Mar 2026) and `results/abs_loss_ratio_ci_2026h1.json` (Jan–Jun); previous copies saved to `%TEMP%\opencode\` before the rerun (snapshot rule). New 15m ratio CIs: [−0.72, 1.56] and [−0.64, 0.96] — lower bound < 0 as the audit requires. Point estimates unchanged in all bands/windows; component CIs identical within ±0.1.
+3. **Honest deviation from the payload expectation:** the frozen-window 20m/40m ratio lower bounds also shifted (20m: [0.18, 1.94] → [0.13, 1.94]; 40m: 0.6498 → 0.6497, identical at 2 decimals). Those windows also contain negative held-out draws that `abs()` had distorted; the Jan–Jun window is bit-identical for 20m/40m. Direction is correct (signed draws), tables reflect the new values.
+4. **Table sync (EN+RU):** `tab:baseline` (15m row; 20m frozen row) and `tab:heldout_sensitivity` (15m row) in `paper/main.tex` and `paper/main_ru.tex`. No body text quotes the old intervals (grep-verified). Marked copies and PDF rebuilds are deferred to the release sequence (GATE pending editor confirmation of GEMS receipt).
+5. **CHANGELOG:** new `[1.6.5] - Unreleased / Fixed` entry. Labels: the fix and regeneration are MEASURED (reproducible on frozen inputs, seed 42); the sign-consistency guard is DERIVED.
+
 ### 2026-11-20 — Final review findings: Fig 3 regenerated to match caption, flare-free/flare-included clarifications, response letter finalised
 
 Trigger: the user's final cross-check before resubmission — Fig 3 was the one blocker (figure showed raw bootstrap-mean drops, caption quoted the per-tx headline), plus three one-line text/letter fixes. All work on branch `fix/dst-parser`; `main`, tags, and Zenodo untouched (GATE pending editor confirmation of GEMS receipt).

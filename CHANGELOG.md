@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+## [1.6.5] - Unreleased
+### Fixed
+- 15m ratio-CI sign (R1, audit 2026-12-28 BLOCKER-1): ratio formed per iteration index from SIGNED bootstrap draws — no `abs()`, no positive-only filtering; sign-consistency guard added. `results/abs_loss_ratio_ci*.json` regenerated on frozen inputs; 15m ratio CI lower bound now < 0 in both windows ([−0.72, 1.56] Jan–Mar, [−0.64, 0.96] Jan–Jun). Tables `tab:baseline` / `tab:heldout_sensitivity` synced EN+RU. Component CIs (Table 10) unchanged within ±0.1 rounding.
+
 ## [1.6.4] - 2026-11-02
 ### Fixed
 - Flare-exclusion count corrected (326→429 + N=3920) in Limitations "Solar-flare control" and `tab:spatial` caption, EN+RU (`paper/main.tex`, `paper/main_ru.tex`).

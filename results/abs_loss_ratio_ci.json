@@ -14,8 +14,8 @@
       "training": {
         "point": 20420.7,
         "ci95": [
-          14544.4,
-          26834.3
+          14544.5,
+          26834.4
         ],
         "n_epochs": 4349
       },
@@ -27,13 +27,13 @@
         ],
         "n_epochs": 720
       },
-      "quiet_mean_training": 73717.8,
+      "quiet_mean_training": 73718.1,
       "quiet_mean_heldout": 84095.7,
       "expected_ratio_from_quiet_growth": 1.1408,
       "ratio": {
         "point": 1.1009,
         "ci95": [
-          0.1764,
+          0.1269,
           1.9363
         ],
         "n_valid_resamples": 1000
@@ -41,9 +41,9 @@
     },
     "40m": {
       "training": {
-        "point": 18284.5,
+        "point": 18284.6,
         "ci95": [
-          12929.9,
+          12929.8,
           23806.7
         ],
         "n_epochs": 4349
@@ -56,13 +56,13 @@
         ],
         "n_epochs": 720
       },
-      "quiet_mean_training": 67104.8,
+      "quiet_mean_training": 67105.2,
       "quiet_mean_heldout": 90652.9,
       "expected_ratio_from_quiet_growth": 1.3509,
       "ratio": {
         "point": 1.4377,
         "ci95": [
-          0.6498,
+          0.6497,
           2.3336
         ],
         "n_valid_resamples": 1000
@@ -72,7 +72,7 @@
       "training": {
         "point": 5177.9,
         "ci95": [
-          3683.6,
+          3683.5,
           6671.3
         ],
         "n_epochs": 4349
@@ -85,14 +85,14 @@
         ],
         "n_epochs": 720
       },
-      "quiet_mean_training": 13385.5,
+      "quiet_mean_training": 13385.6,
       "quiet_mean_heldout": 16392.6,
-      "expected_ratio_from_quiet_growth": 1.2247,
+      "expected_ratio_from_quiet_growth": 1.2246,
       "ratio": {
         "point": 0.7005,
         "ci95": [
-          0.0467,
-          1.5748
+          -0.7191,
+          1.5586
         ],
         "n_valid_resamples": 1000
       }
