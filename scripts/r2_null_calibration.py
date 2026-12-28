@@ -217,17 +217,36 @@ def block_bootstrap_ci(
     n_boot: int,
     rng: np.random.Generator,
 ) -> tuple[float, float]:
-    """Percentile 95% CI of the storm-quiet residual difference (block boot)."""
+    """Percentile 95% CI of the storm-quiet residual difference (block boot).
+
+    BUG FIX 2026-12-28 (R2b): values and masks are resampled TOGETHER
+    (joint (value, mask) blocks). The previous version resampled values only
+    and applied the fixed mask, which decouples mask positions from block
+    content: the bootstrap distribution was centered at ~0 by construction
+    (E[storm mean] ~= E[quiet mean] ~= overall mean), so the CI never covered
+    the true effect (coverage 0.00 in R2 / first R2b-i run was this artifact,
+    not a pipeline property). Joint resampling mirrors
+    scripts/round3_effect_sizes.py::block_bootstrap_loss (the paper CI, which
+    was never affected). The permutation test (block_perm_p) is a different
+    object — it is SUPPOSED to be centered at 0 under the null — and was not
+    touched by this fix.
+    """
     n = len(y_resid)
     nb = n // block
     vb = y_resid[: nb * block].reshape(nb, block)
-    sm = storm[: nb * block]
-    qm = quiet[: nb * block]
-    diffs = np.empty(n_boot)
+    sb = storm[: nb * block].reshape(nb, block)
+    qb = quiet[: nb * block].reshape(nb, block)
+    diffs = np.full(n_boot, np.nan)
     for i in range(n_boot):
-        vr = vb[rng.integers(0, nb, nb)].ravel()
-        diffs[i] = vr[sm].mean() - vr[qm].mean()
-    lo, hi = np.percentile(diffs, [2.5, 97.5])
+        idx = rng.integers(0, nb, nb)
+        vr = vb[idx].ravel()
+        sm = sb[idx].ravel()
+        qm = qb[idx].ravel()
+        if sm.sum() and qm.sum():
+            diffs[i] = vr[sm].mean() - vr[qm].mean()
+    if np.isnan(diffs).all():
+        return float("nan"), float("nan")
+    lo, hi = np.nanpercentile(diffs, [2.5, 97.5])
     return float(lo), float(hi)
 
 

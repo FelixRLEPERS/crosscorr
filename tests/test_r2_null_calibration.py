@@ -153,6 +153,37 @@ def test_block_perm_p_bounds_and_q0():
     assert p_empty == 1.0
 
 
+def test_block_bootstrap_ci_centered_on_observed():
+    """Regression (2026-12-28): the CI must be centered on the observed stat.
+
+    The pre-fix version resampled values only with the fixed mask, so the
+    bootstrap distribution was centered at ~0 by construction (coverage 0.00
+    artifact in R2 / first R2b-i run). Joint (value, mask) resampling — as in
+    scripts/round3_effect_sizes.py::block_bootstrap_loss — fixes it.
+    """
+    import numpy as np
+
+    from scripts.r2_null_calibration import block_bootstrap_ci, block_perm_p
+
+    rng = np.random.default_rng(3)
+    n = 2400
+    y = rng.standard_normal(n)
+    storm = np.zeros(n, bool)
+    storm[:300] = True
+    quiet = np.zeros(n, bool)
+    quiet[600:1200] = True
+    delta = -3.0
+    y_inj = y + delta * storm
+    _, d_hat = block_perm_p(y_inj, storm, quiet, block=24, n_perm=50, rng=rng)
+    assert d_hat < -2.0  # observed difference recovered
+    lo, hi = block_bootstrap_ci(y_inj, storm, quiet, block=24, n_boot=500, rng=rng)
+    assert hi > lo  # non-degenerate
+    mid = 0.5 * (lo + hi)
+    # centered on the observed stat, NOT on 0 (the bug signature)
+    assert abs(mid - d_hat) < 1.0
+    assert abs(mid) > 2.0
+
+
 def test_cell_residualize_zero_cell_means():
     import numpy as np
 
