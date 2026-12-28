@@ -395,7 +395,16 @@ negative-binomial generalized linear model,
 	\label{eq:glm}
 \end{equation}
 and report $100\,(e^{\beta}-1)$ with standard errors clustered by storm
-episode (and by month for quiet epochs). As a non-parametric cross-check,
+episode (and by month for quiet epochs). The mixed scheme reflects the
+dependence structure of the two row types: consecutive storm epochs within
+one episode share the same driving disturbance and are serially
+correlated, whereas quiet epochs have no episode structure and their
+residual correlation is dominated by month-level (seasonal) effects that
+the cell dummies only partially absorb; no single cluster label covers
+both row types. The sensitivity checks of Appendix~\ref{app:glm_clusters}
+(a wild cluster bootstrap on the same clusters, and re-clustering all rows
+by ISO week) leave every cited significance zone unchanged. As a
+non-parametric cross-check,
 we also predict each storm epoch from a baseline fitted only to quiet
 epochs (month $\times$ hour-of-day $\times$ day-of-week cell means, with
 hierarchical fallback), both in-sample and with leave-one-month-out
@@ -763,7 +772,14 @@ archived at \texttt{audit/perm\_test\_dst\_50k\_pre\_2026-10-19.json}.
 The headline $Dst$ numbers in Table~\ref{tab:dst} are the cross-fitted
 episode-level re-run (\texttt{audit/R2b\_ii\_paper\_numbers\_2026-12-28.json});
 the $p$-values remain at the permutation floor, so the verification
-conclusion is unaffected.
+conclusion is unaffected. A day-of-week sensitivity check isolates the
+baseline shape: re-running the identical construction (same data, masks,
+episode units and seed) with and without a day-of-week term in the
+cross-fitted shape collapses the cells to month $\times$ hour and shifts
+each band's $\Delta$ by at most \SI{0.66}{\percent}, with the permutation
+$p$ remaining at the floor in both variants
+(\texttt{audit/R9\_dst\_dow\_2026-12-28.json}); the headline $Dst$ result
+does not hinge on the day-of-week term.
 
 \subsection{Scale-dependent effect}
 
@@ -1511,7 +1527,7 @@ uniform across path lengths. On 20\,m the drop is \SI{-23.4}{\percent} on
 0--2\,000\,km paths and \SI{-60.8}{\percent} on 5\,000--10\,000\,km paths; on
 15\,m the corresponding values are \SI{-35.7}{\percent} and
 \SI{-56.0}{\percent}, and on 40\,m \SI{-23.8}{\percent} and
-\SI{-53.5}{\percent}. The long-path bins contain only 3--13\% of storm spots,
+\SI{-53.5}{\percent}. The long-path bins contain only 0.5--13\% of storm spots,
 so their CIs are wide, but the direction is consistent with path-integrated
 absorption and MUF degradation increasing with path length. This is a
 distance proxy, not a latitude or local-time decomposition; transmitter and
@@ -1915,8 +1931,8 @@ snapshots for definitive resolution.
 \section{Uncertainty and sensitivity analyses}
 \label{app:sensitivity}
 
-This appendix collects the analyses summarised in Sections~3.1, 3.6, 4.2
-and 5.1. All use the frozen training data; scripts and machine-readable
+This appendix collects the analyses summarised in Sections~3.1, 3.2, 3.6,
+4.2 and 5.1. All use the frozen training data; scripts and machine-readable
 outputs are listed in the provenance manifest (Table~\ref{tab:provenance}).
 
 \subsection{Covariate balance}
@@ -1995,6 +2011,46 @@ bins the iid intervals are slightly wider.
 		15\,m & 5--6 & 122 & 54 & [$-36.9$, $-20.3$] & [$-31.8$, $-27.1$] \\
 		15\,m & 6--7 & 38  & 22 & [$-60.1$, $-41.0$] & [$-53.6$, $-48.1$] \\
 		15\,m & $\ge 7$ & 38 & 12 & [$-70.7$, $-38.3$] & [$-64.4$, $-50.5$] \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{GLM clustering sensitivity}
+\label{app:glm_clusters}
+
+The adjusted drops of Tables~\ref{tab:main} and~\ref{tab:heldout} come from
+the negative-binomial model of Eq.~\eqref{eq:glm} with standard errors
+clustered by storm episode for storm rows and by calendar month for quiet
+rows (Section~3.2). Table~\ref{tab:glm_clusters} recomputes inference on
+the storm coefficient under two alternatives: a wild cluster bootstrap
+(one-step Cameron--Gelbach--Miller procedure, Rademacher weights on cluster
+score sums, 2\,000 draws, seed 42) on the same mixed clusters, and a refit
+with all rows clustered by ISO week. Point estimates are identical by
+construction; the 95\% intervals agree across schemes and the significance
+zone (interval excluding zero) is unchanged for every band and period.
+Machine-readable artifact: \texttt{audit/R9\_nb\_sensitivity\_2026-12-28.json}.
+
+\begin{table}[h]
+	\centering
+	\small
+	\caption{Clustering sensitivity of the negative-binomial storm
+		coefficient: 95\% confidence intervals of the adjusted drop
+		(\%) under the headline mixed clustering (episode for storm
+		rows, month for quiet rows), a wild cluster bootstrap on the
+		same clusters, and ISO-week clustering of all rows. Training:
+		$N = 3\,233$ epochs, 76 clusters; held-out: $N = 486$ epochs,
+		21 clusters.}
+	\label{tab:glm_clusters}
+	\begin{tabular}{lllll}
+		\toprule
+		Band & Period & Mixed (headline) & Wild bootstrap & ISO week \\
+		\midrule
+		20\,m & training & [$-39.9$, $-26.7$] & [$-39.3$, $-27.4$] & [$-40.0$, $-26.5$] \\
+		40\,m & training & [$-33.2$, $-20.5$] & [$-32.6$, $-21.2$] & [$-33.2$, $-20.6$] \\
+		15\,m & training & [$-46.8$, $-31.8$] & [$-46.3$, $-31.8$] & [$-47.1$, $-31.5$] \\
+		20\,m & held-out & [$-32.2$, $-3.6$] & [$-30.4$, $-5.9$] & [$-30.1$, $-6.5$] \\
+		40\,m & held-out & [$-32.6$, $-7.7$] & [$-30.5$, $-10.3$] & [$-31.5$, $-9.2$] \\
+		15\,m & held-out & [$-40.4$, $-1.7$] & [$-37.4$, $-5.6$] & [$-35.2$, $-9.5$] \\
 		\bottomrule
 	\end{tabular}
 \end{table}

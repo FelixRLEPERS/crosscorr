@@ -1,0 +1,69 @@
+{
+ "bands": {
+  "15m": {
+   "N_episodes": 103,
+   "N_quiet": 8962,
+   "N_storm": 886,
+   "N_total": 13152,
+   "delta_diff_pct_of_with_dow": -0.66,
+   "with_dow": {
+    "delta_resid_crossfit": -6273.945,
+    "p_value": 2e-05
+   },
+   "without_dow": {
+    "delta_resid_crossfit": -6315.634,
+    "p_value": 2e-05
+   }
+  },
+  "20m": {
+   "N_episodes": 103,
+   "N_quiet": 8962,
+   "N_storm": 886,
+   "N_total": 13152,
+   "delta_diff_pct_of_with_dow": -0.58,
+   "with_dow": {
+    "delta_resid_crossfit": -26772.378,
+    "p_value": 2e-05
+   },
+   "without_dow": {
+    "delta_resid_crossfit": -26927.257,
+    "p_value": 2e-05
+   }
+  },
+  "40m": {
+   "N_episodes": 103,
+   "N_quiet": 8962,
+   "N_storm": 886,
+   "N_total": 13152,
+   "delta_diff_pct_of_with_dow": 0.51,
+   "with_dow": {
+    "delta_resid_crossfit": -19120.336,
+    "p_value": 2e-05
+   },
+   "without_dow": {
+    "delta_resid_crossfit": -19023.557,
+    "p_value": 2e-05
+   }
+  }
+ },
+ "config": {
+  "construction": "r2b_ii run_dst: no flare filter, no norm-tx, masks dst < -50 / > -20 nT, crossfit_quiet_cell_residuals, episode-level permutation (gap+episode units)",
+  "generated": "2026-12-28T15:29:10+00:00",
+  "n_perm": 50000,
+  "period": "2024-04-01 .. 2025-09-30",
+  "question": "audit 2026-12-28 MINOR-7 item 2: original Dst baseline month x hod (no dow) vs the Kp baseline month x hod x dow; the headline tab:dst numbers already use the dow-aligned crossfit shape (R2b-ii); this isolates the dow factor",
+  "script": "scripts/r9_dst_dow_sensitivity.py",
+  "script_sha256": "7cf22fa56c8d178a96b7ac3f788e3af42dd2600f12457a0d71f90444fe2b29c3",
+  "seed": 42,
+  "seed_note": "fresh default_rng(seed) per variant",
+  "sha256_inputs": {
+   "unified_parquet": "2eeb6cbf7f572787f809f716e1c326690d78a48135d8efcc571ab38ba36601d8"
+  },
+  "without_dow_variant": "constant day-of-week column -> cell structure collapses to month x hod (LOO crossfit kept, so the only changed factor is dow)"
+ },
+ "summary": {
+  "all_with_dow_p_at_floor": true,
+  "all_without_dow_p_at_floor": true,
+  "max_abs_delta_diff_pct": 0.66
+ }
+}
