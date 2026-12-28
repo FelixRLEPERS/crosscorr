@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parents[1]
 R2B_JSON = "audit/R2b_ii_paper_numbers_2026-12-28.json"
 R4_JSON = "audit/R4_trend_primary_2026-12-28.json"
 P1_JSON = "results/perm_test_18mo_3band_norm_tx.json"
+HELDOUT_RAW_JSON = "results/heldout_3band_2026-10-15.json"
+ARCHIVE_JSON = "audit/R8_heldout_archive_2026-12-28.json"
 
 BANDS = ["20m", "40m", "15m"]
 
@@ -300,6 +302,88 @@ _add(
     ["heldout", "2026h1", "15m", "drop_pct_raw"],
     [r"\\SI\{-10\.0\}"],
 )
+
+# held-out live drops for 20m/40m (R8: same quantity as the 15m frozen drop
+# mapped above, added for the archive-vs-live table and the ordering-
+# inversion sentences; the 15m entry above already covers that band).
+# Forbid patterns are context-specific: the bare literals collide with the
+# training adjusted-drop CI endpoint (-26.7 in Section 4.1, different
+# quantity) and with appendix table cells (out of scan scope anyway).
+for b in ("20m", "40m"):
+    _add(
+        f"\\numHeldoutDrop{BAND_WORD[b]}Frozen",
+        "pct1",
+        R2B_JSON,
+        ["heldout", "2026-10-15", b, "drop_pct_raw"],
+        {
+            "20m": [
+                r"Section~3\.3: \$\\SI\{-26\.7\}",
+                r"\\SI\{-26\.7\}\{\\percent\} \(20\\,m\)",
+                r"\\SIrange\{-29\.0\}\{-26\.7\}",
+            ],
+            "40m": [
+                r"\\SI\{-29\.0\}\{\\percent\}\$ \(40\\,m",
+                r"\\SI\{-29\.0\}\{\\percent\} \(40\\,m\)",
+                r"\\SIrange\{-29\.0\}",
+                r"largest \(\\SI\{-29\.0\}",
+            ],
+        }[b],
+    )
+
+# held-out raw (unresidualised) block-permutation p, live re-download
+# (R8-1 / MAJOR-3: raw-vs-residual side-by-side; the 15m raw p was missing
+# from the manuscript and is now cited with the residualisation narrative).
+for b, fmt, lits in zip(
+    BANDS,
+    ["sci2", "sci2", "dec3"],
+    [
+        [r"6\.8\\times10\^\{-4\}", r"6\.8 \\times 10\^\{-4\}"],
+        [r"6\.8\\times10\^\{-4\}", r"6\.8 \\times 10\^\{-4\}"],
+        [r"0\.258"],
+    ],
+    strict=True,
+):
+    _add(
+        f"\\numHeldoutRawP{BAND_WORD[b]}",
+        fmt,
+        HELDOUT_RAW_JSON,
+        [b, "p_value"],
+        lits,
+        "raw block permutation (24-epoch blocks) on raw spot counts, live re-download 2026-10-15"
+        if b == "15m"
+        else "",
+    )
+
+# archived-snapshot held-out numbers (R8-2 / MAJOR-3: side-by-side table).
+# Source artifact records the published rows at f7814f9^; the snapshot
+# itself is not recoverable from the live database.
+for b in BANDS:
+    _add(
+        f"\\numHeldoutArchiveDrop{BAND_WORD[b]}",
+        "pct1",
+        ARCHIVE_JSON,
+        ["archive", "bands", b, "drop_pct"],
+        {"20m": [r"-12\.0"], "40m": [r"-17\.0"], "15m": [r"-11\.2"]}[b],
+        "archived snapshot 2026-10-08; not recoverable from live wspr.live",
+    )
+for b, lits in zip(
+    BANDS,
+    [
+        [r"2\.0\\times10\^\{-3\}", r"2\.0 \\times 10\^\{-3\}"],
+        [r"2\.0\\times10\^\{-4\}", r"2\.0 \\times 10\^\{-4\}"],
+        [r"1\.4\\times10\^\{-2\}", r"1\.4 \\times 10\^\{-2\}"],
+    ],
+    strict=True,
+):
+    _add(
+        f"\\numHeldoutArchiveP{BAND_WORD[b]}",
+        "sci2",
+        ARCHIVE_JSON,
+        ["archive", "bands", b, "p_value"],
+        lits,
+        "archive p under the then-current in-sample residual block "
+        "permutation (24-h blocks); design differs from the live column",
+    )
 
 
 def _get(d, key: list):

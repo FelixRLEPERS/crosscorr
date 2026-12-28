@@ -1067,8 +1067,8 @@ of both the primary effect and its scale-dependence (Table~\ref{tab:heldout}).
 		block-bootstrap CI; adjusted drop is from the negative-binomial
 		model of Eq.~\eqref{eq:glm} with 95\% episode-clustered CI.
 		$p$-values come from the residual episode-level permutation test of
-		Section~3.3. See the archive-versus-live limitation in
-		Section~5.5. $N_{\text{total}} = 720$, $N_{\text{storm}} = 47$ and
+		Section~3.3. See Table~\ref{tab:heldout_versions} and the
+		archive-versus-live limitation in Section~5.5. $N_{\text{total}} = 720$, $N_{\text{storm}} = 47$ and
 		$N_{\text{quiet}} = 439$ are identical across bands because the
 		$Kp$ classification is shared.}
 	\label{tab:heldout}
@@ -1090,17 +1090,73 @@ of both the primary effect and its scale-dependence (Table~\ref{tab:heldout}).
 \end{table}
 
 All three bands show negative drops, significant under the residual
-episode-level permutation test of Section~3.3: $\SI{-26.7}{\percent}$
-(20\,m, $p = \numHeldoutPTwentyM$), $\SI{-29.0}{\percent}$ (40\,m,
+episode-level permutation test of Section~3.3:
+$\SI{\numHeldoutDropTwentyMFrozen}{\percent}$
+(20\,m, $p = \numHeldoutPTwentyM$),
+$\SI{\numHeldoutDropFortyMFrozen}{\percent}$ (40\,m,
 $p = \numHeldoutPFortyM$), and $\SI{\numHeldoutDropFifteenMFrozen}{\percent}$
 (15\,m, $p = \numHeldoutPFifteenM$). The 15\,m replication survives at
-$p = \numHeldoutPFifteenM$; the earlier in-sample value
-($8 \times 10^{-5}$, disputed in the external audit) is superseded by
-this honest episode-level estimate. The $p$-values test the residualised series,
-whereas the absolute-loss confidence interval in Table~\ref{tab:baseline}
-is computed on raw spot counts; for 15\,m that interval still includes
-zero, reflecting its smaller effect size rather than a sample-size deficit
+$p = \numHeldoutPFifteenM$. On the same live data the raw
+(unresidualised) block-permutation test with 24-epoch blocks gives
+$p = \numHeldoutRawPTwentyM$ (20\,m), $p = \numHeldoutRawPFortyM$
+(40\,m) and $p = \numHeldoutRawPFifteenM$ (15\,m); the 15\,m raw 95\% CI
+includes zero (Tables~\ref{tab:heldout} and~\ref{tab:baseline}), whereas
+the earlier in-sample residual variant gave $8 \times 10^{-5}$. The
+external audit flagged this gap as significance created by
+residualisation; it motivated the null calibration and the switch to
+the episode-level permutation of Section~3.3, under which 15\,m
+survives at a conservative empirical type-I rate (3.1--3.6\%,
+Section~3.3). The $8 \times 10^{-5}$ value is superseded. The
+$p$-values test the residualised series, whereas the absolute-loss
+confidence interval in Table~\ref{tab:baseline} is computed on raw spot
+counts; for 15\,m that interval still includes zero, reflecting its
+smaller effect size rather than a sample-size deficit
 ($N_{\text{storm}} = 47$ is shared across bands).
+
+Table~\ref{tab:heldout_versions} places the archived October 2026
+snapshot side by side with the live re-download: the database revision
+increased the recorded drops by a factor of 1.7--2.2 and the storm-epoch
+count from 38--39 to 47, which is why the paper reports the live
+version throughout.
+
+\begin{table}[h]
+	\centering
+	\small
+	\caption{Held-out replication (January--March 2026): archived
+		snapshot (8 Oct 2026) versus live re-download (15 Oct 2026).
+		$N_{\text{total}}/N_{\text{storm}}$: 656/39 (20\,m) and 648/38
+		(40\,m, 15\,m) in the archive; 720/47 for all bands in the live
+		version. Archive $p$-values come from the block-permutation test
+		in force at publication (in-sample residuals, 24\,h blocks);
+		live $p$-values from the episode-level permutation test of
+		Section~3.3. The designs differ, so $p$-values are not strictly
+		comparable; the drops (same raw-count definition,
+		Eq.~\eqref{eq:drop}) are the substantive comparison. The archived
+		snapshot is not recoverable from the live database
+		(Section~5.5; \texttt{audit/FINDING\_HELDOUT\_LIVE\_2026-10-13.md}).}
+	\label{tab:heldout_versions}
+	\begin{tabular}{lcccc}
+		\toprule
+		Band & Archive drop (\%) & Archive $p$ & Live drop (\%) & Live $p$ \\
+		\midrule
+		20\,m
+		& $\SI{\numHeldoutArchiveDropTwentyM}{\percent}$
+		& $\numHeldoutArchivePTwentyM$
+		& $\SI{\numHeldoutDropTwentyMFrozen}{\percent}$
+		& $\numHeldoutPTwentyM$ \\
+		40\,m
+		& $\SI{\numHeldoutArchiveDropFortyM}{\percent}$
+		& $\numHeldoutArchivePFortyM$
+		& $\SI{\numHeldoutDropFortyMFrozen}{\percent}$
+		& $\numHeldoutPFortyM$ \\
+		15\,m
+		& $\SI{\numHeldoutArchiveDropFifteenM}{\percent}$
+		& $\numHeldoutArchivePFifteenM$
+		& $\SI{\numHeldoutDropFifteenMFrozen}{\percent}$
+		& $\numHeldoutPFifteenM$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
 
 After covariate adjustment the held-out drops are \SI{-19.1}{\percent}
 (20\,m), \SI{-21.2}{\percent} (40\,m) and \SI{-23.4}{\percent} (15\,m),
@@ -1150,7 +1206,7 @@ in training the raw (flare-included) drops are
 	\SI{-38.7}{\percent} (15\,m),
 \SI{-27.7}{\percent} (20\,m), and \SI{-27.2}{\percent} (40\,m), whereas
 in the held-out window they are \SI{\numHeldoutDropFifteenMFrozen}{\percent} (15\,m),
-\SI{-26.7}{\percent} (20\,m), and \SI{-29.0}{\percent} (40\,m)
+\SI{\numHeldoutDropTwentyMFrozen}{\percent} (20\,m), and \SI{\numHeldoutDropFortyMFrozen}{\percent} (40\,m)
 (Table~\ref{tab:heldout}). After covariate adjustment the held-out ordering
 becomes \SI{-23.4}{\percent} (15\,m), \SI{-21.2}{\percent} (40\,m) and
 \SI{-19.1}{\percent} (20\,m). This restores 15\,m as the most affected
@@ -1664,7 +1720,9 @@ establishing a unique mechanism attribution.
 	      upload logs with multi-week lag. The held-out numbers reported
 	      here come from a fresh live download on 2026-10-15 ($N = 720$
 	      epochs, $N_{\text{storm}} = 47$ per band; the earlier archived
-	      40\,m snapshot had $N = 648$, $N_{\text{storm}} = 38$) and give an
+	      40\,m snapshot had $N = 648$, $N_{\text{storm}} = 38$;
+	      Table~\ref{tab:heldout_versions} compares the two versions side
+	      by side) and give an
 	      absolute loss of
 	      $\SI{-26287}{spots/h}$ (block bootstrap 95\% CI
 	      $[-\SI{37144}{spots/h},\, -\SI{12472}{spots/h}]$), below
@@ -1689,7 +1747,7 @@ establishing a unique mechanism attribution.
 	      controls. The raw and adjusted estimates agree for 40\,m but differ
 	      for 20\,m (raw (flare-included run) \SI{-27.7}{\percent} vs adjusted
 	      \SI{-33.6}{\percent}) and for the held-out period (raw
-	      \SIrange{-29.0}{-26.7}{\percent} vs adjusted
+	      \SIrange{\numHeldoutDropFortyMFrozen}{\numHeldoutDropTwentyMFrozen}{\percent} vs adjusted
 	      \SIrange{-23.4}{-19.1}{\percent}). We report both and do not treat
 	      either as a definitive causal effect.
 	\item \textbf{SNR censoring:} Mean SNR is available only for decoded
@@ -1714,7 +1772,7 @@ establishing a unique mechanism attribution.
 	      gradient should be treated as suggestive at the highest $Kp$.
 	\item \textbf{Frequency ordering:} The raw held-out ordering inverts:
 	      15\,m is the smallest drop (\SI{\numHeldoutDropFifteenMFrozen}{\percent}) and 40\,m the
-	      largest (\SI{-29.0}{\percent}). After adjustment 15\,m is again the
+	      largest (\SI{\numHeldoutDropFortyMFrozen}{\percent}). After adjustment 15\,m is again the
 	      most affected band, but the 20\,m/40\,m order remains reversed
 	      relative to training, and the confidence intervals overlap broadly.
 	\item \textbf{Station geography:} The WSPR network is spatially

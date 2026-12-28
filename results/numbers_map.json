@@ -14,7 +14,7 @@
       "delta_resid_crossfit"
     ],
     "note": "cited in Table (tab:dst) cells; table cells are out of replacement scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -6273.945
   },
   "numDstDeltaFortyM": {
@@ -32,7 +32,7 @@
       "delta_resid_crossfit"
     ],
     "note": "cited in Table (tab:dst) cells; table cells are out of replacement scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -19120.336
   },
   "numDstDeltaTwentyM": {
@@ -50,7 +50,7 @@
       "delta_resid_crossfit"
     ],
     "note": "cited in Table (tab:dst) cells; table cells are out of replacement scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -26772.378
   },
   "numEpisodesPrimary": {
@@ -68,7 +68,7 @@
       "N_episodes"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 76.0
   },
   "numEpisodesRoundThree": {
@@ -87,8 +87,125 @@
       "n_episodes"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 58.0
+  },
+  "numHeldoutArchiveDropFifteenM": {
+    "display": "-11.2",
+    "fmt": "pct1",
+    "forbid": [
+      "-11\\.2"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "15m",
+      "drop_pct"
+    ],
+    "note": "archived snapshot 2026-10-08; not recoverable from live wspr.live",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": -11.2
+  },
+  "numHeldoutArchiveDropFortyM": {
+    "display": "-17.0",
+    "fmt": "pct1",
+    "forbid": [
+      "-17\\.0"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "40m",
+      "drop_pct"
+    ],
+    "note": "archived snapshot 2026-10-08; not recoverable from live wspr.live",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": -17.0
+  },
+  "numHeldoutArchiveDropTwentyM": {
+    "display": "-12.0",
+    "fmt": "pct1",
+    "forbid": [
+      "-12\\.0"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "20m",
+      "drop_pct"
+    ],
+    "note": "archived snapshot 2026-10-08; not recoverable from live wspr.live",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": -12.0
+  },
+  "numHeldoutArchivePFifteenM": {
+    "display": "1.4\\times10^{-2}",
+    "fmt": "sci2",
+    "forbid": [
+      "1\\.4\\\\times10\\^\\{-2\\}",
+      "1\\.4 \\\\times 10\\^\\{-2\\}"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "15m",
+      "p_value"
+    ],
+    "note": "archive p under the then-current in-sample residual block permutation (24-h blocks); design differs from the live column",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.014
+  },
+  "numHeldoutArchivePFortyM": {
+    "display": "2.0\\times10^{-4}",
+    "fmt": "sci2",
+    "forbid": [
+      "2\\.0\\\\times10\\^\\{-4\\}",
+      "2\\.0 \\\\times 10\\^\\{-4\\}"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "40m",
+      "p_value"
+    ],
+    "note": "archive p under the then-current in-sample residual block permutation (24-h blocks); design differs from the live column",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.0002
+  },
+  "numHeldoutArchivePTwentyM": {
+    "display": "2.0\\times10^{-3}",
+    "fmt": "sci2",
+    "forbid": [
+      "2\\.0\\\\times10\\^\\{-3\\}",
+      "2\\.0 \\\\times 10\\^\\{-3\\}"
+    ],
+    "json": "audit/R8_heldout_archive_2026-12-28.json",
+    "json_commit": "unknown",
+    "json_sha256": "53c4ea0f36edc0e3dc0cb3b3279dc30a9952df190ddbfcfafcbc497633bed5ae",
+    "key": [
+      "archive",
+      "bands",
+      "20m",
+      "p_value"
+    ],
+    "note": "archive p under the then-current in-sample residual block permutation (24-h blocks); design differs from the live column",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.002
   },
   "numHeldoutDropFifteenMExtended": {
     "display": "-10.0",
@@ -106,7 +223,7 @@
       "drop_pct_raw"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -9.96
   },
   "numHeldoutDropFifteenMFrozen": {
@@ -125,8 +242,51 @@
       "drop_pct_raw"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -22.13
+  },
+  "numHeldoutDropFortyMFrozen": {
+    "display": "-29.0",
+    "fmt": "pct1",
+    "forbid": [
+      "\\\\SI\\{-29\\.0\\}\\{\\\\percent\\}\\$ \\(40\\\\,m",
+      "\\\\SI\\{-29\\.0\\}\\{\\\\percent\\} \\(40\\\\,m\\)",
+      "\\\\SIrange\\{-29\\.0\\}",
+      "largest \\(\\\\SI\\{-29\\.0\\}"
+    ],
+    "json": "audit/R2b_ii_paper_numbers_2026-12-28.json",
+    "json_commit": "2082d816841a2eab5eea116bb463e0fad51cb221",
+    "json_sha256": "43e82314ff0382b22e7bc7f5d65bde24cb5fc07e48d59888f5f5c661ae299e69",
+    "key": [
+      "heldout",
+      "2026-10-15",
+      "40m",
+      "drop_pct_raw"
+    ],
+    "note": "",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": -29.0
+  },
+  "numHeldoutDropTwentyMFrozen": {
+    "display": "-26.7",
+    "fmt": "pct1",
+    "forbid": [
+      "Section~3\\.3: \\$\\\\SI\\{-26\\.7\\}",
+      "\\\\SI\\{-26\\.7\\}\\{\\\\percent\\} \\(20\\\\,m\\)",
+      "\\\\SIrange\\{-29\\.0\\}\\{-26\\.7\\}"
+    ],
+    "json": "audit/R2b_ii_paper_numbers_2026-12-28.json",
+    "json_commit": "2082d816841a2eab5eea116bb463e0fad51cb221",
+    "json_sha256": "43e82314ff0382b22e7bc7f5d65bde24cb5fc07e48d59888f5f5c661ae299e69",
+    "key": [
+      "heldout",
+      "2026-10-15",
+      "20m",
+      "drop_pct_raw"
+    ],
+    "note": "",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": -26.73
   },
   "numHeldoutExtPFifteenM": {
     "display": "2.3\\times10^{-2}",
@@ -144,7 +304,7 @@
       "p_value"
     ],
     "note": "cited in Table (tab:heldout_sensitivity) cells; table cells out of scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.02327953
   },
   "numHeldoutExtPFortyM": {
@@ -163,7 +323,7 @@
       "p_value"
     ],
     "note": "cited in Table (tab:heldout_sensitivity) cells; table cells out of scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 2e-05
   },
   "numHeldoutExtPTwentyM": {
@@ -182,7 +342,7 @@
       "p_value"
     ],
     "note": "cited in Table (tab:heldout_sensitivity) cells; table cells out of scope",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00035999
   },
   "numHeldoutPFifteenM": {
@@ -201,7 +361,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00119998
   },
   "numHeldoutPFortyM": {
@@ -220,7 +380,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 6e-05
   },
   "numHeldoutPTwentyM": {
@@ -239,8 +399,61 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00097998
+  },
+  "numHeldoutRawPFifteenM": {
+    "display": "0.258",
+    "fmt": "dec3",
+    "forbid": [
+      "0\\.258"
+    ],
+    "json": "results/heldout_3band_2026-10-15.json",
+    "json_commit": "08cee4e66de8422d528ef7659974b3d122bb9533",
+    "json_sha256": "1e5085d41995f390dbaf3bea0a0244542bab75b15ed0f4291b6f7aed9027d337",
+    "key": [
+      "15m",
+      "p_value"
+    ],
+    "note": "raw block permutation (24-epoch blocks) on raw spot counts, live re-download 2026-10-15",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.25783484330313394
+  },
+  "numHeldoutRawPFortyM": {
+    "display": "6.8\\times10^{-4}",
+    "fmt": "sci2",
+    "forbid": [
+      "6\\.8\\\\times10\\^\\{-4\\}",
+      "6\\.8 \\\\times 10\\^\\{-4\\}"
+    ],
+    "json": "results/heldout_3band_2026-10-15.json",
+    "json_commit": "08cee4e66de8422d528ef7659974b3d122bb9533",
+    "json_sha256": "1e5085d41995f390dbaf3bea0a0244542bab75b15ed0f4291b6f7aed9027d337",
+    "key": [
+      "40m",
+      "p_value"
+    ],
+    "note": "",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.0006799864002719945
+  },
+  "numHeldoutRawPTwentyM": {
+    "display": "6.8\\times10^{-4}",
+    "fmt": "sci2",
+    "forbid": [
+      "6\\.8\\\\times10\\^\\{-4\\}",
+      "6\\.8 \\\\times 10\\^\\{-4\\}"
+    ],
+    "json": "results/heldout_3band_2026-10-15.json",
+    "json_commit": "08cee4e66de8422d528ef7659974b3d122bb9533",
+    "json_sha256": "1e5085d41995f390dbaf3bea0a0244542bab75b15ed0f4291b6f7aed9027d337",
+    "key": [
+      "20m",
+      "p_value"
+    ],
+    "note": "",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
+    "value": 0.0006799864002719945
   },
   "numNPrimary": {
     "display": "3920",
@@ -255,7 +468,7 @@
       "N"
     ],
     "note": "cited only in thin-space form (3\\,920) in the flare-exclusion limitation; macro not used in body text, traceability only",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 3920.0
   },
   "numNQuietPrimary": {
@@ -273,7 +486,7 @@
       "N_quiet"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 2738.0
   },
   "numNStormPrimary": {
@@ -291,7 +504,7 @@
       "N_storm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 169.0
   },
   "numPairwiseFifteenFiveSixVsSevenPlusEpisodeP": {
@@ -310,7 +523,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.12299754
   },
   "numPairwiseFifteenFiveSixVsSevenPlusRawP": {
@@ -329,7 +542,7 @@
       "p_value"
     ],
     "note": "paper-1 in-sample block permutation (honest-loss sentence)",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.03805924
   },
   "numPairwisePFortyFiveSixVsSevenPlus": {
@@ -348,7 +561,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00035999
   },
   "numPairwisePFortySixSevenVsSevenPlus": {
@@ -367,7 +580,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00359993
   },
   "numPairwisePTwentyFiveSixVsSevenPlus": {
@@ -386,7 +599,7 @@
       "p_value"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00441991
   },
   "numPermFloorP": {
@@ -405,7 +618,7 @@
       "p_value"
     ],
     "note": "add-one floor; inequality (\\le) stays in the surrounding text",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 2e-05
   },
   "numPrimaryCfAdjFifteenM": {
@@ -423,7 +636,7 @@
       "drop_pct_crossfit_adj"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -29.2
   },
   "numPrimaryCfAdjFortyM": {
@@ -441,7 +654,7 @@
       "drop_pct_crossfit_adj"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -24.2
   },
   "numPrimaryCfAdjTwentyM": {
@@ -459,7 +672,7 @@
       "drop_pct_crossfit_adj"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -27.4
   },
   "numPrimaryDropFifteenM": {
@@ -477,7 +690,7 @@
       "drop_pct_raw"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -30.1
   },
   "numPrimaryDropFortyM": {
@@ -495,7 +708,7 @@
       "drop_pct_raw"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -22.5
   },
   "numPrimaryDropTwentyM": {
@@ -513,7 +726,7 @@
       "drop_pct_raw"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -23.9
   },
   "numTrendPFifteenM": {
@@ -532,7 +745,7 @@
       "p_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.05494725
   },
   "numTrendPFortyM": {
@@ -551,7 +764,7 @@
       "p_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.02434878
   },
   "numTrendPTwentyM": {
@@ -570,7 +783,7 @@
       "p_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.01364932
   },
   "numTrendRhoFifteenM": {
@@ -589,7 +802,7 @@
       "rho"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -0.252
   },
   "numTrendRhoFortyM": {
@@ -608,7 +821,7 @@
       "rho"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -0.294
   },
   "numTrendRhoTwentyM": {
@@ -627,7 +840,7 @@
       "rho"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": -0.324
   },
   "numTrendRoundThreePFifteenM": {
@@ -646,7 +859,7 @@
       "p_perm"
     ],
     "note": "superseded; cited in the superseded-basis sentence only",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.02479876
   },
   "numTrendRoundThreePFortyM": {
@@ -665,7 +878,7 @@
       "p_perm"
     ],
     "note": "superseded; cited in the superseded-basis sentence only",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.16824159
   },
   "numTrendRoundThreePTwentyM": {
@@ -684,7 +897,7 @@
       "p_perm"
     ],
     "note": "superseded; cited in the superseded-basis sentence only",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.01264937
   },
   "numTrendRoundThreeSlopePFifteenM": {
@@ -702,7 +915,7 @@
       "p_episode_perm"
     ],
     "note": "superseded; cited in the superseded-basis sentence only",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.10784461
   },
   "numTrendSlopePFifteenM": {
@@ -720,7 +933,7 @@
       "p_episode_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.10269487
   },
   "numTrendSlopePFortyM": {
@@ -738,7 +951,7 @@
       "p_episode_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.00049998
   },
   "numTrendSlopePTwentyM": {
@@ -756,7 +969,7 @@
       "p_episode_perm"
     ],
     "note": "",
-    "script_sha256": "829b4a59ef576bd7cfedec7f799f7571b51be1b297c956dddc9b1a6766a68306",
+    "script_sha256": "79ca7ba587abe483b1e18903c5c137589ce601cb18d0cf5e80e3ea2f7275962f",
     "value": 0.0039498
   }
 }
