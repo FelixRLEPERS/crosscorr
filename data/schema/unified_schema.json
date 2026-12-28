@@ -7,15 +7,15 @@
     "detector_id": { "type": "string", "minLength": 1 },
     "detector_type": {
       "type": "string",
-      "enum": ["wspr", "magnetometer", "gnss", "ionosonde", "ballistic", "metrology", "genome", "ephemeris", "wspr_hourly", "goes_xray"]
+      "enum": ["wspr", "magnetometer", "gnss", "ionosonde", "ballistic", "metrology", "genome", "ephemeris", "wspr_hourly", "goes_xray", "kp", "dst", "f107"]
     },
     "value": {
       "type": "number",
-      "description": "Raw observation as measured, before any model is subtracted. Unit depends on detector_type: wspr -> dB (SNR), magnetometer -> nT (X component), ephemeris -> AU (heliocentric distance). See DETECTOR_UNITS in crosscorr_lib/analysis/residuals.py."
+      "description": "Raw observation as measured, before any model is subtracted. Unit depends on detector_type: wspr -> dB (SNR), magnetometer -> nT (X component), ephemeris -> AU (heliocentric distance), kp -> index (0-9, dimensionless), dst -> nT, f107 -> sfu. See DETECTOR_UNITS in crosscorr_lib/analysis/residuals.py."
     },
     "residual": {
       "type": "number",
-      "description": "Observation minus the prediction of the base model fitted for this detector_type. For ballistic this is the MixedLM residual of `value ~ charge_temp + mass + (1|range_id)`; for every other detector_type it is the OLS residual of `value ~ kp + dst + f107`; when no confounders are available the model is not estimated, residual_method is 'none' and residual equals value. This is the column consumed by cross_correlation, mfdfa, stationarity and surrogate."
+      "description": "Observation minus the prediction of the base model fitted for this detector_type. For ballistic this is the MixedLM residual of `value ~ charge_temp + mass + (1|range_id)`; for every other detector_type it is the OLS residual of `value ~ kp + dst + f107`; when no confounders are available the model is not estimated, residual_method is 'none' and residual equals value. This is the column consumed by cross_correlation, mfdfa, stationarity and surrogate. The index types (kp, dst, f107) are themselves the OLS confounders, so their schema residual is degenerate (approximately zero) and is not used by the headline permutation analysis, which uses cell-mean (month x hour x day-of-week) residuals instead; see docs/methodology.md, section 2."
     },
     "residual_method": {
       "type": "string",

@@ -28,8 +28,9 @@ CrossCorr: кросс-корреляционный анализ гетероге
 Переименование одной из них было бы breaking change и не выполнялось.
 """
 
-# Sync with git tag vX.Y.Z (см. audit/STOP_DECISIONS.md, D5)
-__version__ = "1.5.0"
+# Sync with git tag vX.Y.Z (см. audit/STOP_DECISIONS.md, D5);
+# bumped 1.5.0 -> 1.6.5 (audit 2026-12-28 MINOR-5: was stale vs pyproject/CHANGELOG)
+__version__ = "1.6.5"
 
 # Основной пайплайн.
 # ВНИМАНИЕ (D1): cross_correlation_pairs_with_max_stat импортируется из

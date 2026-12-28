@@ -110,8 +110,8 @@ Final manuscript figures ([`paper/figures/`](paper/figures/)):
 | Independent replication | ✅ Primary hypothesis + scale-dependence confirmed (Jan–Mar 2026) |
 | Q1 narrative audit | ✅ 7-point consistency review closed (commits `cba17ab`, `1bac504`) |
 | HamSCI community review | ✅ G. Griffiths (G3ZIL) critique addressed — 15 comments triaged, 8 sub-rows fixed (`3f68d55`) |
-| Preprint / data package | ✅ Zenodo v11 ([version DOI: 10.5281/zenodo.23802881](https://doi.org/10.5281/zenodo.23802881), [concept DOI: 10.5281/zenodo.23285958](https://doi.org/10.5281/zenodo.23285958)) |
-| Code archive | ✅ Zenodo v1.6.4 ([concept DOI: 10.5281/zenodo.23285958](https://doi.org/10.5281/zenodo.23285958), resolves to latest release) |
+| Data package | ✅ Zenodo v11 ([version DOI: 10.5281/zenodo.23802881](https://doi.org/10.5281/zenodo.23802881): `unified.parquet` + checksums; data-only version) |
+| Code archive | ✅ Zenodo v1.6.4 ([version DOI: 10.5281/zenodo.23895056](https://doi.org/10.5281/zenodo.23895056)); data and code versions belong to one Zenodo record — [concept DOI: 10.5281/zenodo.23285958](https://doi.org/10.5281/zenodo.23285958) resolves to the latest version |
 | Journal submission | 🟡 Resubmission to *Space Weather* (ms. 2026SW005535, editor Dr. Jiaojiao Zhang) via AGU GEMS, 2026-11-20; cover letter: [`docs/RESPONSE_TO_EDITOR.md`](docs/RESPONSE_TO_EDITOR.md) |
 
 ---

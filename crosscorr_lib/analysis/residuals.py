@@ -106,6 +106,9 @@ DETECTOR_UNITS: dict[str, str] = {
     "metrology": "s",
     "genome": "count",
     "goes_xray": "W/m2",
+    "kp": "index",
+    "dst": "nT",
+    "f107": "sfu",
 }
 
 #: Единица для типа детектора, отсутствующего в :data:`DETECTOR_UNITS`.

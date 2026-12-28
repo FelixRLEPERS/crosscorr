@@ -156,9 +156,12 @@ In this paper, we address these gaps with five contributions:
 	      (January--March 2026) that tests the primary effect on
 	      all three bands;
 	\item A test of absolute-loss scaling under network growth: the
-	      updated held-out download gives a 40\,m loss ratio of 1.44, a point
-	      estimate that exceeds the expected scaling ($\approx$1.35) from
-	      the $\SI{+35}{\percent}$ quiet-baseline growth, but the wide
+	      updated held-out download gives a 40\,m loss ratio of 1.44, which
+	      decomposes into the quiet-baseline growth factor ($\approx$1.35
+	      from the $\SI{+35}{\percent}$ growth) and the held-out/training
+	      drop ratio ($\approx$1.07) --- the value above 1.35 reflects the
+	      slightly larger held-out percentage drop, not super-proportional
+	      network growth --- but the wide
 	      95\% CI [0.65, 2.33] is compatible with both proportional growth
 	      and invariance; we therefore treat the absolute loss as compatible
 	      with network-related scaling but not conclusively established,
@@ -1244,9 +1247,12 @@ requires a longer replication window spanning multiple seasons.
 		40\,m estimate ($\SI{-18285}{spots/h}$) was initially matched by a
 		held-out snapshot ($\SI{-18304}{spots/h}$); an updated download
 		(2026-10-15) yields $\SI{-26287}{spots/h}$ (ratio 1.44, 95\% CI
-		[0.65, 2.33]); the point estimate exceeds the expected scaling
-		($\approx$1.35) from the $\SI{+35}{\percent}$ quiet-baseline
-		growth, but the wide CI is compatible with both proportional growth
+		[0.65, 2.33]); the ratio decomposes into the quiet-baseline growth
+		factor ($\approx$1.35 from the $\SI{+35}{\percent}$ growth) and the
+		held-out/training drop ratio (29.0/27.2 $\approx$ 1.07), so the
+		value above 1.35 reflects the slightly larger held-out percentage
+		drop rather than super-proportional network growth; the wide CI is
+		compatible with both proportional growth
 		and invariance; percentage drops on 20/40\,m remain the more
 		stable metric.}
 	\label{fig:baseline}
@@ -1269,10 +1275,13 @@ the training and held-out periods.
 		2026-10-15. The updated
 		held-out 40\,m value ($\SI{-26287}{spots/h}$, ratio 1.44, 95\% CI
 		[0.65, 2.33]) lies outside the training point CI, but its own CI
-		overlaps it. The point estimate 1.44 exceeds the expected scaling
-		($\approx$1.35) from the $\SI{+35}{\percent}$ quiet-baseline
-		growth, but the wide ratio CI is compatible with both proportional
-		growth and invariance.
+		overlaps it. The ratio 1.44 decomposes as the quiet-baseline
+		growth factor ($\approx$1.35 from the $\SI{+35}{\percent}$
+		growth) times the held-out/training drop ratio (29.0/27.2
+		$\approx$ 1.07), so the point estimate above 1.35 reflects the
+		slightly larger held-out percentage drop rather than
+		super-proportional network growth; the wide ratio CI is compatible
+		with both proportional growth and invariance.
 		Percentage drops on 20/40\,m remain the more stable metric.\protect\footnotemark{}}
 	\label{tab:baseline}
 	\begin{tabular}{lccc}
@@ -1322,12 +1331,16 @@ present data: (i) the absolute loss grows with network size and
 storm-driven coverage, or (ii) the archived held-out snapshot was
 biased low by the delayed-upload effect in the \texttt{wspr.live}
 database. The updated data are compatible with a quantitative form of (i) ---
-proportional scaling: the observed ratio is 1.44, a point estimate that
-exceeds the expected scaling of $\approx$1.35 if the percentage drop
-were constant while the quiet-time baseline grew by
-$\SI{+35}{\percent}$, but the wide bootstrap ratio CI [0.65, 2.33] is
-compatible with both proportional growth and invariance (it also
-includes unity, so strict invariance cannot be excluded either).
+proportional scaling: the observed ratio is 1.44, which decomposes as the
+quiet-baseline growth factor ($\approx$1.35 if the percentage drop were
+constant while the quiet-time baseline grew by $\SI{+35}{\percent}$) times
+the held-out/training drop ratio (29.0/27.2 $\approx$ 1.07); the point
+estimate above 1.35 is therefore fully explained by the slightly larger
+held-out percentage drop, not by super-proportional network growth. The
+wide bootstrap ratio CI [0.65, 2.33] is compatible with both proportional
+growth and invariance (it also includes unity, so strict invariance cannot
+be excluded either), and two periods with different storm-time mixes
+cannot identify a network-size scaling law.
 We therefore treat the absolute loss as compatible with network-related
 scaling but not conclusively established, and note that percentage drops
 on 20/40\,m remain the more stable metric for cross-period comparisons;
@@ -1350,7 +1363,8 @@ To test whether the global averages conceal latitude structure, hourly
 spot counts were binned server-side by transmitter--receiver midpoint
 latitude ($|\mathrm{lat}| > 60^\circ$ auroral, $30$--$60^\circ$ mid,
 $< 30^\circ$ low) for the training window (1.80 billion spots in
-11\,827 hours; three bands; 4\,349 $Kp$ epochs). Auroral absorption
+11\,827 flare-free hours per band; three bands; 3\,920 analysed $Kp$
+epochs of 4\,349 covered). Auroral absorption
 produces a monotonic latitude gradient in WSPR spot loss during storm
 epochs ($Kp \ge 5$): the time-normalized drop per active transmitter is
 \SI{-72.7}{\percent} at $|\mathrm{lat}| > 60^\circ$,
@@ -1552,10 +1566,13 @@ The absolute-loss comparison across training and held-out periods (Section~\ref{
 	      assumed stable across periods without periodic re-validation
 	      (see next item).
 	\item \textbf{Metric stability caveat:} The updated held-out download
-	      gives a 40\,m ratio of 1.44 (95\% CI [0.65, 2.33]). This point
-	      estimate exceeds the $\approx$1.35 expected from the
-	      $\SI{+35}{\percent}$ quiet-baseline growth, but the wide interval
-	      is compatible with both proportional scaling and invariance.
+	      gives a 40\,m ratio of 1.44 (95\% CI [0.65, 2.33]). This ratio
+	      decomposes as the quiet-baseline growth factor ($\approx$1.35 from
+	      the $\SI{+35}{\percent}$ growth) times the held-out/training drop
+	      ratio (29.0/27.2 $\approx$ 1.07): the point estimate above 1.35 is
+	      explained by the slightly larger held-out percentage drop, and the
+	      wide interval is compatible with both proportional scaling and
+	      invariance.
 	      Percentage drops on 20/40\,m remain the more stable metric, and absolute loss
 	      should be re-validated periodically over multi-year network growth.
 	\item \textbf{Band-dependent thresholds:} On 20\,m and 40\,m,
@@ -1748,10 +1765,14 @@ establishing a unique mechanism attribution.
 	      reproducible exactly (three bands, $\Delta = 0$ versus the original
 	      analysis), since that period is fully mature. We therefore treat
 	      the absolute loss as compatible with network-related scaling but
-	      not conclusively established: the point estimate 1.44 exceeds the
-	      $\approx$1.35 expected from the $\SI{+35}{\percent}$ quiet-baseline
-	      growth, but the wide CI is compatible with both proportional growth
-	      and invariance. Percentage drops on 20/40\,m remain the more
+	      not conclusively established: the ratio 1.44 decomposes into the
+	      quiet-baseline growth factor ($\approx$1.35 from the
+	      $\SI{+35}{\percent}$ growth) and the held-out/training drop ratio
+	      (29.0/27.2 $\approx$ 1.07), so the value above 1.35 reflects the
+	      slightly larger held-out percentage drop rather than
+	      super-proportional network growth; the wide CI is compatible with
+	      both proportional growth and invariance. Percentage drops on
+	      20/40\,m remain the more
 	      stable metric. Archival reproduction of the initial snapshot-based
 	      numbers is available at the v1.1.0 release tag; the present
 	      manuscript uses the live re-download (tag v1.5.0).
@@ -1860,9 +1881,12 @@ in WSPR spot density, with five principal conclusions:
 	      by a held-out snapshot ($\SI{-18304}{spots/h}$, ratio 1.00), but a
 	      re-downloaded held-out sample (October 2026) yields
 	      $\SI{-26287}{spots/h}$ (ratio 1.44, 95\% CI [0.65, 2.33]). This
-	      point estimate exceeds the $\approx$1.35 expected from the
-	      $\SI{+35}{\percent}$ quiet-baseline growth, but the wide interval
-	      is compatible with both proportional growth and invariance; the
+	      ratio decomposes as the quiet-baseline growth factor ($\approx$1.35
+	      from the $\SI{+35}{\percent}$ growth) times the held-out/training
+	      drop ratio (29.0/27.2 $\approx$ 1.07), so the point estimate above
+	      1.35 reflects the slightly larger held-out percentage drop rather
+	      than super-proportional network growth; the wide interval remains
+	      compatible with both proportional growth and invariance, and the
 	      absolute loss is therefore compatible with network-related scaling
 	      but not conclusively established. Percentage drops on 20/40\,m
 	      remain the more stable metric.
