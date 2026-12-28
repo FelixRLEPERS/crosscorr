@@ -126,6 +126,12 @@ RESPONSE_TO_EDITOR_v2, COVER_LETTER), verification download PASS (4 PDF-пина
 resubmit (user): v2 + cover letter + marked copy.
 
 Правила цикла (детали механики — скилл `zenodo-deposit`):
+- **Data v12 license: намеренно пусто** (решение 2026-12-28, путь B, не
+  «чинить» CC-BY): депозитный README.md лицензионных претензий не делает
+  (проверено grep); датасет — компиляция сторонних наблюдений
+  (wspr.live WSPR / GFZ Kp / WDC Kyoto Dst) — CC-BY на компиляцию вышел бы
+  за права авторов; manuscript лицензию данных не заявляет (консистентно);
+  v11 тоже была без license и прошла редакцию. Code license = MIT (свой код).
 - **Pre-deploy gate до Publish:** якоря Table 5 пересчитать ИЗ стейдженных байт
   (matched 13 152 / storm 886 / quiet 8 962 / excluded 3 304 / Dst min −406);
   в archive не должно быть untracked-файлов пользователя; checksums
