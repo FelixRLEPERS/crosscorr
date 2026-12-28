@@ -32,6 +32,17 @@ arithmetic or a spell-checker in writing.
 
 ## Session log
 
+### 2026-12-28 — R5: Dst post-fix rerun (BLOCKER-2), Δ=0 bit-identical; tracked script + verification paragraph
+
+Trigger: external audit 2026-12-28 BLOCKER-2 — the Dst numbers (Table `tab:dst`) came from the untracked `tmp_audit5_stats.py` on 2026-10-19 data, older than the v1.6.5 Dst parser fix; the editor's correction note would catch a stale artifact. All work on branch `fix/dst-parser`.
+
+1. **Tracked reproduction:** new `scripts/perm_test_dst.py` — same construction as `tmp_audit5_stats.py` §3 (hourly-mean Dst inner-merge, month×hour residual baseline without day-of-week, storm Dst<−50 / quiet Dst>−20, 24-h block permutation, 50000 resamples, seed 42, add-one p; sensitivity block 72 preserved). Q0-audit fix (obs on the trimmed series) kept. CLI: `--out/--unified/--n-perm/--block/--seed/--dry-run`.
+2. **Rerun on post-fix data:** `results/perm_test_dst_50k.json` regenerated (unified.parquet of 2026-11-17, post-parser-fix). **All per-band p, Δ, exceedances and N are bit-identical to the pre-fix snapshot (Δ=0)** — the parser fix did not alter the 18-month training window. Pre-fix JSON archived (not overwritten) at `audit/perm_test_dst_50k_pre_2026-10-19.json`; comparison artifact `results/dst_delta_vs_prefix.json` (includes sha256 of script and unified.parquet).
+3. **Paper (Δ=0 branch of the plan):** verification paragraph "Dst statistics verification" added after Table `tab:dst` in `paper/main.tex` and `paper/main_ru.tex`; no numbers changed (tables already match the rerun exactly).
+4. **Manifest:** `scripts/provenance_manifest.py` lists now include `scripts/perm_test_dst.py` and `results/dst_delta_vs_prefix.json`; fresh `results/provenance_manifest_2026-12-28.json` generated (frozen 2026-11-02 manifest untouched).
+5. **Tests:** `tests/test_perm_test_dst.py` — unit tests for `block_perm` (known effect → floor p; null → large p; trimmed-series obs), `prepare_band` masks/residual on synthetic frames, and an e2e `--n-perm 100` smoke skipped when `unified.parquet` is absent (CI). Full 50k is an artifact run, not CI.
+6. Labels: Δ=0 identity is MEASURED (bit-for-bit JSON comparison, seed 42); the "parser fix did not affect the window" reading is DERIVED from it.
+
 ### 2026-12-28 — R1: signed ratio CI (external-audit BLOCKER-1); regenerated JSONs + EN/RU table sync
 
 Trigger: external audit `audit/AUDIT_2026-12-28_external_qwen4.md` (verification: `audit/AUDIT_2026-12-28_verification.md`) BLOCKER-1 — `scripts/abs_loss_ratio_ci.py` formed the ratio as `np.abs(hd)/np.abs(tr)`, so the 15m ratio-CI lower bound was falsely positive ([0.05, 1.57] Jan–Mar; [0.02, 0.98] Jan–Jun) although the numerator CI crosses 0 (frozen held-out 15m CI [−3738, +7171] spots/h). All work on branch `fix/dst-parser`.

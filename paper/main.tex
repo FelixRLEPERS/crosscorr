@@ -721,6 +721,17 @@ check rests on the sign and significance of the effect.
 	\end{tabular}
 \end{table}
 
+\paragraph{Dst statistics verification.}
+Dst permutation statistics were re-run on post-fix data (generated
+2026-12-28 by the tracked script \texttt{scripts/perm\_test\_dst.py},
+seed 42, 50\,000 block permutations) and compared against the pre-fix
+snapshot of 2026-10-19. All per-band $p$-values and
+$\Delta_{\mathrm{Dst}}$ values are identical ($\Delta = 0$,
+bit-for-bit); the Dst parser fix (v1.6.5) did not affect the 18-month
+analysis window. The comparison artifact is
+\texttt{results/dst\_delta\_vs\_prefix.json} and the pre-fix snapshot is
+archived at \texttt{audit/perm\_test\_dst\_50k\_pre\_2026-10-19.json}.
+
 \subsection{Scale-dependent effect}
 
 We find that the WSPR response increases with storm intensity.
