@@ -1,0 +1,61 @@
+{
+  "config": {
+    "n_iter": 50000,
+    "block_size": 24,
+    "block_size_note": "24 hourly steps = 24 h (one diurnal cycle) for the hourly Dst series",
+    "sensitivity_block_size": 72,
+    "sensitivity_block_note": "72 hourly steps = 72 h",
+    "add_one": true,
+    "seed": 42,
+    "residual_model": "value - mean(month, hour_of_day)",
+    "storm": "Dst < -50 nT",
+    "quiet": "Dst > -20 nT",
+    "period": "2024-04-01 .. 2025-09-30",
+    "generated": "2026-10-19; replication of tmp_audit5_stats.py section 3 (audit round 5)",
+    "backs": "Dst p = 2e-5 claims (Table 5, Section 4.3, Section 3.4)"
+  },
+  "tests": [
+    {
+      "band": "20m",
+      "delta": -25260.46353359841,
+      "p_raw": 1.999960000799984e-05,
+      "exceedances": 0,
+      "N_storm": 886,
+      "N_quiet": 8962,
+      "N_total": 13152,
+      "sensitivity_block_72": {
+        "delta": -25166.41086487334,
+        "p_raw": 1.999960000799984e-05,
+        "exceedances": 0
+      }
+    },
+    {
+      "band": "40m",
+      "delta": -17845.959476942477,
+      "p_raw": 1.999960000799984e-05,
+      "exceedances": 0,
+      "N_storm": 886,
+      "N_quiet": 8962,
+      "N_total": 13152,
+      "sensitivity_block_72": {
+        "delta": -17729.79952093801,
+        "p_raw": 1.999960000799984e-05,
+        "exceedances": 0
+      }
+    },
+    {
+      "band": "15m",
+      "delta": -6009.128831257615,
+      "p_raw": 1.999960000799984e-05,
+      "exceedances": 0,
+      "N_storm": 886,
+      "N_quiet": 8962,
+      "N_total": 13152,
+      "sensitivity_block_72": {
+        "delta": -5937.990727535125,
+        "p_raw": 1.999960000799984e-05,
+        "exceedances": 0
+      }
+    }
+  ]
+}

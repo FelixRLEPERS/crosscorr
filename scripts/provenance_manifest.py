@@ -92,6 +92,8 @@ def main() -> None:
         "results/perm_test_18mo_3band.json",
         # Dst source for §3.6 (parallel to perm_test_18mo_3band.json for Kp)
         "results/perm_test_dst_50k.json",
+        # R5 (audit 2026-12-28 BLOCKER-2): pre/post-fix Dst comparison
+        "results/dst_delta_vs_prefix.json",
         "results/heldout_resid_2026-10-15.json",
         "results/abs_loss_ratio_ci.json",
         "results/heldout_resid_2026h1.json",
@@ -129,6 +131,8 @@ def main() -> None:
         "scripts/recompute_heldout_residual.py",
         "scripts/abs_loss_ratio_ci.py",
         "scripts/build_heldout_extract.py",
+        # R5: tracked Dst permutation test (reproduces tmp_audit5_stats.py §3)
+        "scripts/perm_test_dst.py",
         "data/scripts/fetch_heldout_2026h1.py",
     ):
         p = ROOT / rel

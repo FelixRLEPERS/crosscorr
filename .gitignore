@@ -47,6 +47,8 @@ results/*
 !results/*.csv
 !results/perm_test_18mo_3band.json
 !results/perm_test_dst_50k.json
+!results/dst_delta_vs_prefix.json
+!results/provenance_manifest_2026-12-28.json
 !results/heldout_resid_2026-10-15.json
 !results/heldout_3band_2026-10-15.json
 !results/fig4_day_night.json

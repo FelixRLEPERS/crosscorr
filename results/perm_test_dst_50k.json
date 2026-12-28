@@ -2,7 +2,7 @@
   "config": {
     "n_iter": 50000,
     "block_size": 24,
-    "block_size_note": "24 hourly steps = 24 h (one diurnal cycle) for the hourly Dst series",
+    "block_size_note": "24 hourly steps = 24 h (diurnal cycle) for hourly Dst",
     "sensitivity_block_size": 72,
     "sensitivity_block_note": "72 hourly steps = 72 h",
     "add_one": true,
@@ -11,8 +11,14 @@
     "storm": "Dst < -50 nT",
     "quiet": "Dst > -20 nT",
     "period": "2024-04-01 .. 2025-09-30",
-    "generated": "2026-10-19; replication of tmp_audit5_stats.py section 3 (audit round 5)",
-    "backs": "Dst p = 2e-5 claims (Table 5, Section 4.3, Section 3.4)"
+    "generated": "2026-12-28T08:44:57+00:00",
+    "script": "scripts/perm_test_dst.py",
+    "script_sha256": "5452ef4d889c05b2150160e8ac1f1505937f3627cec9b1888fe6c40312a0741b",
+    "sha256_inputs": {
+      "unified_parquet": "2eeb6cbf7f572787f809f716e1c326690d78a48135d8efcc571ab38ba36601d8"
+    },
+    "backs": "Dst p = 2e-5 claims (Table 5, Section 4.3, Section 3.4)",
+    "lineage": "tracked reproduction of tmp_audit5_stats.py section 3 (R5, audit 2026-12-28 BLOCKER-2)"
   },
   "tests": [
     {
@@ -23,6 +29,8 @@
       "N_storm": 886,
       "N_quiet": 8962,
       "N_total": 13152,
+      "n_epochs_analysed": 9848,
+      "n_epochs_excluded": 3304,
       "sensitivity_block_72": {
         "delta": -25166.41086487334,
         "p_raw": 1.999960000799984e-05,
@@ -37,6 +45,8 @@
       "N_storm": 886,
       "N_quiet": 8962,
       "N_total": 13152,
+      "n_epochs_analysed": 9848,
+      "n_epochs_excluded": 3304,
       "sensitivity_block_72": {
         "delta": -17729.79952093801,
         "p_raw": 1.999960000799984e-05,
@@ -51,6 +61,8 @@
       "N_storm": 886,
       "N_quiet": 8962,
       "N_total": 13152,
+      "n_epochs_analysed": 9848,
+      "n_epochs_excluded": 3304,
       "sensitivity_block_72": {
         "delta": -5937.990727535125,
         "p_raw": 1.999960000799984e-05,

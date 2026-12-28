@@ -1,0 +1,32 @@
+{
+  "pre_fix_generated": "2026-10-19; replication of tmp_audit5_stats.py section 3 (audit round 5)",
+  "post_fix_generated": "2026-12-28T08:44:57+00:00",
+  "post_fix_script": "scripts/perm_test_dst.py",
+  "post_fix_script_sha256": "5452ef4d889c05b2150160e8ac1f1505937f3627cec9b1888fe6c40312a0741b",
+  "post_fix_unified_sha256": "2eeb6cbf7f572787f809f716e1c326690d78a48135d8efcc571ab38ba36601d8",
+  "all_identical": true,
+  "note": "Bit-identical per-band delta/p/exceedances/N between the 2026-10-19 snapshot (tmp_audit5_stats.py section 3, archived at audit/perm_test_dst_50k_pre_2026-10-19.json) and the post-fix rerun (scripts/perm_test_dst.py) on the v1.6.5 Dst-parser data. The parser fix did not alter the 18-month training window.",
+  "per_band": {
+    "20m": {
+      "p_pre": 1.999960000799984e-05,
+      "p_post": 1.999960000799984e-05,
+      "delta_nt_pre": -25260.46353359841,
+      "delta_nt_post": -25260.46353359841,
+      "identical": true
+    },
+    "40m": {
+      "p_pre": 1.999960000799984e-05,
+      "p_post": 1.999960000799984e-05,
+      "delta_nt_pre": -17845.959476942477,
+      "delta_nt_post": -17845.959476942477,
+      "identical": true
+    },
+    "15m": {
+      "p_pre": 1.999960000799984e-05,
+      "p_post": 1.999960000799984e-05,
+      "delta_nt_pre": -6009.128831257615,
+      "delta_nt_post": -6009.128831257615,
+      "identical": true
+    }
+  }
+}
