@@ -574,9 +574,7 @@ def main() -> None:
     args.out.write_bytes(payload.encode("ascii"))
 
     if not args.dry_run:
-        report_path = args.report or args.out.with_name(
-            args.out.stem.replace("_", "-").upper() + ".md"
-        )
+        report_path = args.report or args.out.with_name(args.out.stem.upper() + ".md")
         write_report(report_path, result, null_results)
         print(f"Wrote report {report_path}")
 
